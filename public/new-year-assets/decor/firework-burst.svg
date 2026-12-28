@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" >
+<g fill="none"><path d="M365 256 L446 256" stroke="#8978ff" stroke-width="6" stroke-linecap="round"/>
+<path d="M372.877 287.317 L410.548 297.411" stroke="#f7d879" stroke-width="3" stroke-linecap="round"/>
+<path d="M360.789 316.5 L394.564 336" stroke="#eaa6db" stroke-width="3" stroke-linecap="round"/>
+<path d="M333.075 333.075 L390.35 390.35" stroke="#aec7ff" stroke-width="6" stroke-linecap="round"/>
+<path d="M316.5 360.789 L336 394.564" stroke="#8978ff" stroke-width="3" stroke-linecap="round"/>
+<path d="M287.317 372.877 L297.411 410.548" stroke="#f7d879" stroke-width="3" stroke-linecap="round"/>
+<path d="M256 365 L256 446" stroke="#eaa6db" stroke-width="6" stroke-linecap="round"/>
+<path d="M224.683 372.877 L214.589 410.548" stroke="#aec7ff" stroke-width="3" stroke-linecap="round"/>
+<path d="M195.5 360.789 L176 394.564" stroke="#8978ff" stroke-width="3" stroke-linecap="round"/>
+<path d="M178.925 333.075 L121.65 390.35" stroke="#f7d879" stroke-width="6" stroke-linecap="round"/>
+<path d="M151.211 316.5 L117.436 336" stroke="#eaa6db" stroke-width="3" stroke-linecap="round"/>
+<path d="M139.123 287.317 L101.452 297.411" stroke="#aec7ff" stroke-width="3" stroke-linecap="round"/>
+<path d="M147 256 L66 256" stroke="#8978ff" stroke-width="6" stroke-linecap="round"/>
+<path d="M139.123 224.683 L101.452 214.589" stroke="#f7d879" stroke-width="3" stroke-linecap="round"/>
+<path d="M151.211 195.5 L117.436 176" stroke="#eaa6db" stroke-width="3" stroke-linecap="round"/>
+<path d="M178.925 178.925 L121.65 121.65" stroke="#aec7ff" stroke-width="6" stroke-linecap="round"/>
+<path d="M195.5 151.211 L176 117.436" stroke="#8978ff" stroke-width="3" stroke-linecap="round"/>
+<path d="M224.683 139.123 L214.589 101.452" stroke="#f7d879" stroke-width="3" stroke-linecap="round"/>
+<path d="M256 147 L256 66" stroke="#eaa6db" stroke-width="6" stroke-linecap="round"/>
+<path d="M287.317 139.123 L297.411 101.452" stroke="#aec7ff" stroke-width="3" stroke-linecap="round"/>
+<path d="M316.5 151.211 L336 117.436" stroke="#8978ff" stroke-width="3" stroke-linecap="round"/>
+<path d="M333.075 178.925 L390.35 121.65" stroke="#f7d879" stroke-width="6" stroke-linecap="round"/>
+<path d="M360.789 195.5 L394.564 176" stroke="#eaa6db" stroke-width="3" stroke-linecap="round"/>
+<path d="M372.877 224.683 L410.548 214.589" stroke="#aec7ff" stroke-width="3" stroke-linecap="round"/></g><circle cx="256" cy="256" r="9" fill="#f7d879"/><circle cx="256" cy="256" r="68" fill="none" stroke="#8978ff" stroke-opacity=".32" stroke-width="2"/>
+</svg>

@@ -1,0 +1,240 @@
+{
+  "title": "New Year photo puzzle assets",
+  "image": {
+    "file": "couple-photo.webp",
+    "svgPhotoFile": "couple-photo.jpg",
+    "width": 2048,
+    "height": 1536,
+    "sha256": "371e8d1230f53495e806ca512479ac0e719018902689042149f6eb7b80767485"
+  },
+  "puzzle": {
+    "columns": 4,
+    "rows": 3,
+    "cellSize": 512,
+    "pieces": [
+      {
+        "id": "r1-c1",
+        "file": "puzzle/pieces/r1-c1.svg",
+        "row": 0,
+        "col": 0,
+        "target": {
+          "x": 0,
+          "y": 0,
+          "width": 512,
+          "height": 512
+        },
+        "viewBox": [
+          0,
+          0,
+          640,
+          640
+        ]
+      },
+      {
+        "id": "r1-c2",
+        "file": "puzzle/pieces/r1-c2.svg",
+        "row": 0,
+        "col": 1,
+        "target": {
+          "x": 512,
+          "y": 0,
+          "width": 512,
+          "height": 512
+        },
+        "viewBox": [
+          384,
+          0,
+          768,
+          640
+        ]
+      },
+      {
+        "id": "r1-c3",
+        "file": "puzzle/pieces/r1-c3.svg",
+        "row": 0,
+        "col": 2,
+        "target": {
+          "x": 1024,
+          "y": 0,
+          "width": 512,
+          "height": 512
+        },
+        "viewBox": [
+          896,
+          0,
+          768,
+          640
+        ]
+      },
+      {
+        "id": "r1-c4",
+        "file": "puzzle/pieces/r1-c4.svg",
+        "row": 0,
+        "col": 3,
+        "target": {
+          "x": 1536,
+          "y": 0,
+          "width": 512,
+          "height": 512
+        },
+        "viewBox": [
+          1408,
+          0,
+          640,
+          640
+        ]
+      },
+      {
+        "id": "r2-c1",
+        "file": "puzzle/pieces/r2-c1.svg",
+        "row": 1,
+        "col": 0,
+        "target": {
+          "x": 0,
+          "y": 512,
+          "width": 512,
+          "height": 512
+        },
+        "viewBox": [
+          0,
+          384,
+          640,
+          768
+        ]
+      },
+      {
+        "id": "r2-c2",
+        "file": "puzzle/pieces/r2-c2.svg",
+        "row": 1,
+        "col": 1,
+        "target": {
+          "x": 512,
+          "y": 512,
+          "width": 512,
+          "height": 512
+        },
+        "viewBox": [
+          384,
+          384,
+          768,
+          768
+        ]
+      },
+      {
+        "id": "r2-c3",
+        "file": "puzzle/pieces/r2-c3.svg",
+        "row": 1,
+        "col": 2,
+        "target": {
+          "x": 1024,
+          "y": 512,
+          "width": 512,
+          "height": 512
+        },
+        "viewBox": [
+          896,
+          384,
+          768,
+          768
+        ]
+      },
+      {
+        "id": "r2-c4",
+        "file": "puzzle/pieces/r2-c4.svg",
+        "row": 1,
+        "col": 3,
+        "target": {
+          "x": 1536,
+          "y": 512,
+          "width": 512,
+          "height": 512
+        },
+        "viewBox": [
+          1408,
+          384,
+          640,
+          768
+        ]
+      },
+      {
+        "id": "r3-c1",
+        "file": "puzzle/pieces/r3-c1.svg",
+        "row": 2,
+        "col": 0,
+        "target": {
+          "x": 0,
+          "y": 1024,
+          "width": 512,
+          "height": 512
+        },
+        "viewBox": [
+          0,
+          896,
+          640,
+          640
+        ]
+      },
+      {
+        "id": "r3-c2",
+        "file": "puzzle/pieces/r3-c2.svg",
+        "row": 2,
+        "col": 1,
+        "target": {
+          "x": 512,
+          "y": 1024,
+          "width": 512,
+          "height": 512
+        },
+        "viewBox": [
+          384,
+          896,
+          768,
+          640
+        ]
+      },
+      {
+        "id": "r3-c3",
+        "file": "puzzle/pieces/r3-c3.svg",
+        "row": 2,
+        "col": 2,
+        "target": {
+          "x": 1024,
+          "y": 1024,
+          "width": 512,
+          "height": 512
+        },
+        "viewBox": [
+          896,
+          896,
+          768,
+          640
+        ]
+      },
+      {
+        "id": "r3-c4",
+        "file": "puzzle/pieces/r3-c4.svg",
+        "row": 2,
+        "col": 3,
+        "target": {
+          "x": 1536,
+          "y": 1024,
+          "width": 512,
+          "height": 512
+        },
+        "viewBox": [
+          1408,
+          896,
+          640,
+          640
+        ]
+      }
+    ]
+  },
+  "decor": [
+    "decor/firework-burst.svg",
+    "decor/sparkle.svg",
+    "decor/countdown-ring.svg",
+    "decor/polaroid-frame.svg",
+    "decor/letter-card.svg"
+  ]
+}
