@@ -1,29 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { assets, assetUrl, initialOrder, piecePosition } from "@/lib/assets";
 import { surprise } from "@/config/surprise";
-import { assets, assetUrl, pieceStyle, shuffledPieces, type PuzzlePiece } from "@/lib/assets";
 
-type Drag = {
-  piece: PuzzlePiece; pointerId: number;
-  startX: number; startY: number; x: number; y: number;
-  width: number; height: number; moved: boolean;
-};
+type Drag = { slot: number; pointerId: number; startX: number; startY: number; dx: number; dy: number; moved: boolean };
 
 export function Puzzle({ onComplete }: { onComplete: () => void }) {
-  const [placed, setPlaced] = useState<string[]>([]);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [order, setOrder] = useState([...initialOrder]);
+  const [selected, setSelected] = useState<number | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
-  const [wrong, setWrong] = useState<string | null>(null);
   const [hint, setHint] = useState(false);
-  const [status, setStatus] = useState("เลือกชิ้นภาพเพื่อเริ่มต่อได้เลย");
+  const [status, setStatus] = useState("");
   const boardRef = useRef<HTMLDivElement>(null);
-  const dragRef = useRef<Drag | null>(null);
-  const suppressClick = useRef(false);
+  const activeDrag = useRef<Drag | null>(null);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const wrongTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const complete = placed.length === assets.puzzle.pieces.length;
+  const complete = order.every((piece, slot) => piece === slot);
 
   useEffect(() => {
     if (!complete) return;
@@ -31,179 +23,103 @@ export function Puzzle({ onComplete }: { onComplete: () => void }) {
     return () => clearTimeout(timer);
   }, [complete, onComplete]);
 
-  useEffect(() => () => {
-    if (hintTimer.current) clearTimeout(hintTimer.current);
-    if (wrongTimer.current) clearTimeout(wrongTimer.current);
-  }, []);
+  useEffect(() => () => { if (hintTimer.current) clearTimeout(hintTimer.current); }, []);
 
-  function place(pieceId: string, targetId: string) {
-    if (placed.includes(pieceId) || placed.includes(targetId)) return;
-    if (pieceId === targetId) {
-      setPlaced((current) => current.includes(pieceId) ? current : [...current, pieceId]);
-      setSelected(null);
-      setWrong(null);
-      setStatus(placed.length === 11 ? surprise.puzzle.completed : "ถูกต้อง! เลือกชิ้นต่อไปได้เลย");
-    } else {
-      setWrong(targetId);
-      setStatus("ชิ้นนี้ยังไม่ตรง ลองอีกช่องหนึ่งนะ");
-      if (wrongTimer.current) clearTimeout(wrongTimer.current);
-      wrongTimer.current = setTimeout(() => setWrong(null), 650);
-    }
+  function swap(from: number, to: number) {
+    if (from === to || complete) { setSelected(null); return; }
+    setOrder((current) => {
+      const next = [...current];
+      [next[from], next[to]] = [next[to], next[from]];
+      return next;
+    });
+    setSelected(null);
+    setStatus("สลับชิ้นภาพแล้ว");
   }
 
-  function pointerDown(event: PointerEvent<HTMLButtonElement>, piece: PuzzlePiece) {
+  function choose(slot: number) {
+    if (selected === null) { setSelected(slot); setStatus("เลือกอีกชิ้นเพื่อสลับตำแหน่ง"); }
+    else swap(selected, slot);
+  }
+
+  function pointerDown(event: PointerEvent<HTMLButtonElement>, slot: number) {
     if (!event.isPrimary || event.button !== 0 || complete) return;
-    const board = boardRef.current?.getBoundingClientRect();
-    if (!board) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    suppressClick.current = false;
-    const next: Drag = {
-      piece, pointerId: event.pointerId,
-      startX: event.clientX, startY: event.clientY,
-      x: event.clientX, y: event.clientY,
-      width: (piece.viewBox[2] / assets.image.width) * board.width,
-      height: (piece.viewBox[3] / assets.image.height) * board.height,
-      moved: false,
-    };
-    dragRef.current = next;
-    setSelected(piece.id);
+    activeDrag.current = { slot, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, dx: 0, dy: 0, moved: false };
   }
 
   function pointerMove(event: PointerEvent<HTMLButtonElement>) {
-    const current = dragRef.current;
-    if (!current || current.pointerId !== event.pointerId) return;
+    const current = activeDrag.current;
+    const bounds = boardRef.current?.getBoundingClientRect();
+    if (!current || current.pointerId !== event.pointerId || !bounds) return;
     const moved = current.moved || Math.hypot(event.clientX - current.startX, event.clientY - current.startY) > 6;
-    const next = { ...current, x: event.clientX, y: event.clientY, moved };
-    dragRef.current = next;
-    if (moved) {
-      event.preventDefault();
-      setDrag(next);
-    }
+    const next = { ...current, moved, dx: (event.clientX - current.startX) * assets.image.width / bounds.width, dy: (event.clientY - current.startY) * assets.image.height / bounds.height };
+    activeDrag.current = next;
+    if (moved) { event.preventDefault(); setDrag(next); }
   }
+
+  function cancelDrag() { activeDrag.current = null; setDrag(null); }
 
   function pointerUp(event: PointerEvent<HTMLButtonElement>) {
-    const current = dragRef.current;
+    const current = activeDrag.current;
     if (!current || current.pointerId !== event.pointerId) return;
     if (current.moved) {
-      suppressClick.current = true;
-      const board = boardRef.current?.getBoundingClientRect();
-      if (board) {
-        const x = event.clientX - board.left;
-        const y = event.clientY - board.top;
-        if (x >= 0 && x < board.width && y >= 0 && y < board.height) {
-          const col = Math.floor((x / board.width) * assets.puzzle.columns);
-          const row = Math.floor((y / board.height) * assets.puzzle.rows);
-          place(current.piece.id, `r${row + 1}-c${col + 1}`);
-        } else {
-          setStatus("วางชิ้นภาพบนกระดาน หรือแตะช่องที่ต้องการ");
+      const bounds = boardRef.current?.getBoundingClientRect();
+      if (bounds) {
+        const x = event.clientX - bounds.left;
+        const y = event.clientY - bounds.top;
+        if (x >= 0 && x < bounds.width && y >= 0 && y < bounds.height) {
+          swap(current.slot, Math.floor(y / bounds.height * 3) * 3 + Math.floor(x / bounds.width * 3));
         }
       }
-    }
+    } else choose(current.slot);
     cancelDrag();
-  }
-
-  function cancelDrag() {
-    dragRef.current = null;
-    setDrag(null);
-  }
-
-  function restart() {
-    setPlaced([]);
-    setSelected(null);
-    setWrong(null);
-    setHint(false);
-    if (hintTimer.current) clearTimeout(hintTimer.current);
-    cancelDrag();
-    setStatus("เริ่มใหม่แล้ว เลือกชิ้นภาพได้เลย");
   }
 
   function showHint() {
     setHint(true);
-    setStatus("ดูภาพต้นฉบับสักครู่ แล้วลองต่ออีกครั้ง");
     if (hintTimer.current) clearTimeout(hintTimer.current);
     hintTimer.current = setTimeout(() => setHint(false), 2500);
   }
 
+  function restart() {
+    if (hintTimer.current) clearTimeout(hintTimer.current);
+    setHint(false); setOrder([...initialOrder]); setSelected(null); cancelDrag(); setStatus("เริ่มใหม่แล้ว");
+  }
+
+  function renderPiece(slot: number, floating = false) {
+    const piece = assets.puzzle.pieces[order[slot]];
+    const position = piecePosition(piece, slot);
+    return <image key={slot} href={assetUrl(piece.file)} {...position} preserveAspectRatio="none"
+      opacity={drag?.slot === slot && !floating ? .3 : 1}
+      transform={floating && drag ? `translate(${drag.dx} ${drag.dy})` : undefined} />;
+  }
+
   return (
-    <section className="puzzle-scene scene-enter w-full" aria-labelledby="puzzle-heading">
-      <header className="mb-5 text-center sm:mb-7">
-        <p className="eyebrow mb-3">PIECE BY PIECE</p>
-        <h1 id="puzzle-heading" className="scene-heading">{surprise.puzzle.title}</h1>
-        <p className="scene-description mt-2">{surprise.puzzle.subtitle}</p>
-      </header>
-
-      <div className="puzzle-workspace">
-        <div className="board-column">
-          <div className="board-topline flex items-center justify-between">
-            <span className="flex items-center gap-2"><span className="tiny-star">✧</span> THE HIDDEN PICTURE</span>
-            <span className="tabular-nums" aria-label={`ต่อแล้ว ${placed.length} จาก 12 ชิ้น`}>{String(placed.length).padStart(2, "0")} <span className="text-white/35">/ 12</span></span>
-          </div>
-          <div ref={boardRef} className={`puzzle-board ${complete ? "is-complete" : ""}`}
-            data-testid="puzzle-board" aria-label="กระดานจิ๊กซอ 4 คอลัมน์ 3 แถว">
-            <img className="board-base" src={assetUrl("puzzle/puzzle-board.svg")} alt="" draggable={false} />
-            <div className="board-targets">
-              {assets.puzzle.pieces.map((piece) => (
-                <button key={piece.id} type="button" data-target-id={piece.id}
-                  className={`board-target ${selected && !placed.includes(piece.id) ? "is-available" : ""} ${wrong === piece.id ? "is-wrong" : ""}`}
-                  aria-label={`ช่องแถว ${piece.row + 1} คอลัมน์ ${piece.col + 1}${placed.includes(piece.id) ? " วางแล้ว" : ""}`}
-                  disabled={placed.includes(piece.id) || complete}
-                  onClick={() => selected ? place(selected, piece.id) : setStatus("แตะเลือกชิ้นภาพด้านล่างก่อน แล้วแตะช่องนี้")}>
-                  {!placed.includes(piece.id) && <span className="slot-dot" />}
-                </button>
-              ))}
-            </div>
-            <div className="placed-pieces" aria-hidden="true">
-              {assets.puzzle.pieces.filter((piece) => placed.includes(piece.id)).map((piece) => (
-                <img key={piece.id} src={assetUrl(piece.file)} alt="" className="placed-piece"
-                  style={pieceStyle(piece)} draggable={false} />
-              ))}
-            </div>
-            {hint && !complete && <img className="puzzle-hint" src={assetUrl(assets.image.file)} alt="ภาพต้นฉบับสำหรับช่วยต่อ" />}
-            {complete && <img className="assembled-image" src={assetUrl("puzzle/puzzle-assembled.svg")} alt="ภาพจิ๊กซอที่ประกอบครบแล้ว" />}
-          </div>
-          <div className="puzzle-progress" role="progressbar" aria-label="ความคืบหน้าจิ๊กซอ" aria-valuemin={0} aria-valuemax={12} aria-valuenow={placed.length}>
-            <span style={{ width: `${(placed.length / 12) * 100}%` }} />
-          </div>
+    <section className="puzzle-scene scene-enter text-center" aria-labelledby="puzzle-heading">
+      <h1 id="puzzle-heading">{surprise.puzzle.title}</h1>
+      <p className="puzzle-instruction">{surprise.puzzle.instruction}</p>
+      <div ref={boardRef} className={`puzzle-board ${complete ? "is-complete" : ""}`} data-testid="puzzle-board" data-complete={complete} aria-label="กระดานจิ๊กซอ 3 คอลัมน์ 3 แถว">
+        <img className="board-base" src={assetUrl("puzzle/puzzle-board.svg")} alt="" draggable={false} />
+        <svg className="puzzle-images" viewBox="0 0 2048 1536" aria-hidden="true">
+          {order.map((_, slot) => renderPiece(slot))}
+          {drag && renderPiece(drag.slot, true)}
+        </svg>
+        <div className="board-targets">
+          {order.map((piece, slot) => <button key={slot} type="button" data-slot={slot} data-piece-id={assets.puzzle.pieces[piece].id}
+            className={selected === slot ? "is-selected" : ""} aria-pressed={selected === slot}
+            aria-label={`ชิ้นภาพช่องแถว ${Math.floor(slot / 3) + 1} คอลัมน์ ${slot % 3 + 1}`} disabled={complete}
+            onClick={(event) => { if (event.detail === 0) choose(slot); }} onPointerDown={(e) => pointerDown(e, slot)} onPointerMove={pointerMove} onPointerUp={pointerUp}
+            onPointerCancel={cancelDrag} onLostPointerCapture={cancelDrag}
+            onKeyDown={(event) => { if (event.key === "Escape") { setSelected(null); cancelDrag(); } }} />)}
         </div>
-
-        <div className="tray-column">
-          <div className="tray-topline flex items-center justify-between">
-            <span>ชิ้นส่วนของภาพ</span>
-            <button type="button" onClick={showHint} disabled={complete} className="text-button" aria-label="ดูภาพต้นฉบับชั่วคราว">ดูภาพใบ้ <span aria-hidden="true">↗</span></button>
-          </div>
-          <div className="piece-tray" aria-label="ชิ้นจิ๊กซอที่ยังไม่ได้วาง">
-            {shuffledPieces().map((piece, index) => {
-              const isPlaced = placed.includes(piece.id);
-              return (
-                <button key={piece.id} type="button" data-piece-id={piece.id}
-                  className={`piece-button ${selected === piece.id ? "is-selected" : ""} ${isPlaced ? "is-placed" : ""} ${drag?.piece.id === piece.id ? "is-dragging" : ""}`}
-                  aria-label={`ชิ้นภาพ ${index + 1}${isPlaced ? " วางแล้ว" : ""}`} aria-pressed={selected === piece.id}
-                  disabled={isPlaced || complete}
-                  onPointerDown={(event) => pointerDown(event, piece)}
-                  onPointerMove={pointerMove} onPointerUp={pointerUp}
-                  onPointerCancel={cancelDrag} onLostPointerCapture={cancelDrag}
-                  onClick={() => {
-                    if (suppressClick.current) { suppressClick.current = false; return; }
-                    setSelected(piece.id);
-                    setStatus("เลือกแล้ว แตะช่องที่ตรงกับชิ้นภาพบนกระดาน");
-                  }}>
-                  {isPlaced ? <span className="placed-check" aria-hidden="true">✓</span> : <img src={assetUrl(piece.file)} alt="" draggable={false} />}
-                </button>
-              );
-            })}
-          </div>
-          <p className="puzzle-instruction">{surprise.puzzle.instruction}</p>
-        </div>
+        {hint && !complete && <img className="puzzle-hint" src={assetUrl(assets.image.file)} alt="ภาพต้นฉบับสำหรับช่วยต่อ" />}
+        {complete && <img className="assembled-image" src={assetUrl("puzzle/puzzle-assembled.svg")} alt="ภาพจิ๊กซอที่ประกอบครบแล้ว" />}
       </div>
-      <div className="puzzle-bottom flex items-center justify-between gap-4">
-        <p role="status" className={complete ? "text-[#f7d879]" : "text-[#aaa9c8]"}>{status}</p>
-        <button type="button" className="text-button shrink-0" onClick={restart} disabled={complete}>↺ เริ่มใหม่</button>
+      <div className="puzzle-tools flex justify-center gap-6">
+        <button className="text-button" type="button" onClick={showHint} disabled={complete}>ดูภาพใบ้</button>
+        <button className="text-button" type="button" onClick={restart} disabled={complete}>เริ่มใหม่</button>
       </div>
-      {drag?.moved && createPortal(
-        <img src={assetUrl(drag.piece.file)} alt="" className="drag-ghost" draggable={false}
-          style={{ left: drag.x - drag.width / 2, top: drag.y - drag.height / 2, width: drag.width, height: drag.height } as CSSProperties} />,
-        document.body,
-      )}
+      <p className="sr-only" role="status">{complete ? surprise.puzzle.completed : status}</p>
     </section>
   );
 }

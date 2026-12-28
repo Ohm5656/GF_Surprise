@@ -1,0 +1,186 @@
+{
+  "title": "Reference-matched New Year 3x3 puzzle assets",
+  "image": {
+    "file": "couple-photo.webp",
+    "svgPhotoFile": "couple-photo.jpg",
+    "width": 2048,
+    "height": 1536,
+    "sha256": "371e8d1230f53495e806ca512479ac0e719018902689042149f6eb7b80767485"
+  },
+  "puzzle": {
+    "columns": 3,
+    "rows": 3,
+    "cellWidth": 682.6666666666666,
+    "cellHeight": 512,
+    "pieces": [
+      {
+        "id": "r1-c1",
+        "file": "puzzle/pieces/r1-c1.svg",
+        "row": 0,
+        "col": 0,
+        "target": {
+          "x": 0,
+          "y": 0,
+          "width": 682.6666666666666,
+          "height": 512
+        },
+        "viewBox": [
+          0,
+          0,
+          810.6666666666666,
+          640
+        ]
+      },
+      {
+        "id": "r1-c2",
+        "file": "puzzle/pieces/r1-c2.svg",
+        "row": 0,
+        "col": 1,
+        "target": {
+          "x": 682.6666666666666,
+          "y": 0,
+          "width": 682.6666666666666,
+          "height": 512
+        },
+        "viewBox": [
+          554.6666666666666,
+          0,
+          938.6666666666666,
+          640
+        ]
+      },
+      {
+        "id": "r1-c3",
+        "file": "puzzle/pieces/r1-c3.svg",
+        "row": 0,
+        "col": 2,
+        "target": {
+          "x": 1365.3333333333333,
+          "y": 0,
+          "width": 682.6666666666666,
+          "height": 512
+        },
+        "viewBox": [
+          1237.3333333333333,
+          0,
+          810.6666666666667,
+          640
+        ]
+      },
+      {
+        "id": "r2-c1",
+        "file": "puzzle/pieces/r2-c1.svg",
+        "row": 1,
+        "col": 0,
+        "target": {
+          "x": 0,
+          "y": 512,
+          "width": 682.6666666666666,
+          "height": 512
+        },
+        "viewBox": [
+          0,
+          384,
+          810.6666666666666,
+          768
+        ]
+      },
+      {
+        "id": "r2-c2",
+        "file": "puzzle/pieces/r2-c2.svg",
+        "row": 1,
+        "col": 1,
+        "target": {
+          "x": 682.6666666666666,
+          "y": 512,
+          "width": 682.6666666666666,
+          "height": 512
+        },
+        "viewBox": [
+          554.6666666666666,
+          384,
+          938.6666666666666,
+          768
+        ]
+      },
+      {
+        "id": "r2-c3",
+        "file": "puzzle/pieces/r2-c3.svg",
+        "row": 1,
+        "col": 2,
+        "target": {
+          "x": 1365.3333333333333,
+          "y": 512,
+          "width": 682.6666666666666,
+          "height": 512
+        },
+        "viewBox": [
+          1237.3333333333333,
+          384,
+          810.6666666666667,
+          768
+        ]
+      },
+      {
+        "id": "r3-c1",
+        "file": "puzzle/pieces/r3-c1.svg",
+        "row": 2,
+        "col": 0,
+        "target": {
+          "x": 0,
+          "y": 1024,
+          "width": 682.6666666666666,
+          "height": 512
+        },
+        "viewBox": [
+          0,
+          896,
+          810.6666666666666,
+          640
+        ]
+      },
+      {
+        "id": "r3-c2",
+        "file": "puzzle/pieces/r3-c2.svg",
+        "row": 2,
+        "col": 1,
+        "target": {
+          "x": 682.6666666666666,
+          "y": 1024,
+          "width": 682.6666666666666,
+          "height": 512
+        },
+        "viewBox": [
+          554.6666666666666,
+          896,
+          938.6666666666666,
+          640
+        ]
+      },
+      {
+        "id": "r3-c3",
+        "file": "puzzle/pieces/r3-c3.svg",
+        "row": 2,
+        "col": 2,
+        "target": {
+          "x": 1365.3333333333333,
+          "y": 1024,
+          "width": 682.6666666666666,
+          "height": 512
+        },
+        "viewBox": [
+          1237.3333333333333,
+          896,
+          810.6666666666667,
+          640
+        ]
+      }
+    ]
+  },
+  "decor": [
+    "decor/scene-cobalt-gradient.svg",
+    "decor/fireworks-soft-overlay.png",
+    "decor/polaroid-landscape.svg",
+    "decor/letter-paper-simple.svg"
+  ]
+}

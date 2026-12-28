@@ -11,8 +11,11 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource/allura": "^6.0.1",
+    "@fontsource/charm": "^6.0.1",
     "@fontsource/great-vibes": "^6.0.2",
     "@fontsource/noto-sans-thai": "^6.0.0",
+    "@fontsource/sacramento": "^6.0.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -23,6 +26,7 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "esbuild": "^0.28.2",
     "eslint": "^9.0.0",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "^4.1.0",

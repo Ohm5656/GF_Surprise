@@ -1,23 +1,18 @@
-import manifest from "../../public/new-year-assets/asset-manifest.json";
+import manifest from "../../public/reference-assets/asset-manifest.json";
 
 export const assets = manifest;
 export type PuzzlePiece = (typeof manifest.puzzle.pieces)[number];
-export const assetUrl = (path: string) => `/new-year-assets/${path}`;
+export const assetUrl = (path: string) => `/reference-assets/${path}`;
+export const initialOrder = [4, 0, 8, 1, 6, 3, 7, 5, 2];
 
-/** Position the whole SVG viewBox, including tabs, in the original photo space. */
-export function pieceStyle(piece: PuzzlePiece) {
-  const [x, y, width, height] = piece.viewBox;
+/** Preserve original SVG extents and tabs while moving the piece to a new cell. */
+export function piecePosition(piece: PuzzlePiece, slot: number) {
+  const row = Math.floor(slot / manifest.puzzle.columns);
+  const col = slot % manifest.puzzle.columns;
   return {
-    left: `${(x / manifest.image.width) * 100}%`,
-    top: `${(y / manifest.image.height) * 100}%`,
-    width: `${(width / manifest.image.width) * 100}%`,
-    height: `${(height / manifest.image.height) * 100}%`,
+    x: piece.viewBox[0] + (col - piece.col) * manifest.puzzle.cellWidth,
+    y: piece.viewBox[1] + (row - piece.row) * manifest.puzzle.cellHeight,
+    width: piece.viewBox[2],
+    height: piece.viewBox[3],
   };
-}
-
-export function shuffledPieces() {
-  // Fixed shuffle: the first render is identical on the server and browser.
-  return [6, 0, 9, 3, 8, 5, 2, 11, 4, 10, 1, 7].map(
-    (index) => manifest.puzzle.pieces[index],
-  );
 }
