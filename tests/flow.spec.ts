@@ -50,6 +50,29 @@ test("opening, outside pieces, assembled photo, all 16 memories, letter and repl
   expect(await page.locator(".motion-photo img").evaluateAll(images => new Set(images.map(img => (img as HTMLImageElement).src)).size)).toBe(16);
   await expect(page.locator('.experience')).toHaveAttribute('data-scene', 'memory-float');
   await page.screenshot({ path: `test-results/${name}-collage.png` });
+  await page.evaluate(() => {
+    const seen = new Set<string>();
+    const samples: { elapsed: number; x: number }[] = [];
+    const results = { seen: [] as string[], samples };
+    (window as unknown as { railReview: typeof results }).railReview = results;
+    const sample = () => {
+      const root = document.querySelector('.experience')!;
+      const scene = root.getAttribute('data-scene');
+      const elapsed = Number(root.getAttribute('data-elapsed'));
+      if (scene === 'memory-cta' || (scene === 'memory-rail' && elapsed >= 650)) {
+        const viewport = document.querySelector('.motion-viewport')!.getBoundingClientRect();
+        const cards = [...document.querySelectorAll('.motion-photo')];
+        cards.forEach(card => {
+          const r = card.getBoundingClientRect();
+          if (r.left >= viewport.left && r.right <= viewport.right) seen.add(card.getAttribute('data-memory-id')!);
+        });
+        results.seen = [...seen];
+        if (scene === 'memory-rail' && (!samples.length || elapsed - samples.at(-1)!.elapsed >= 1000)) samples.push({ elapsed, x: cards[0].getBoundingClientRect().left });
+      }
+      if (scene !== 'memory-cta') requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  });
   await expect(page.locator('.experience')).toHaveAttribute('data-scene', 'memory-rail');
   await page.waitForTimeout(900);
   await page.getByRole('button', {name:'หยุดแอนิเมชัน'}).click();
@@ -68,7 +91,12 @@ test("opening, outside pieces, assembled photo, all 16 memories, letter and repl
   expect(at('memory-entrance')-at('puzzle-complete')).toBeGreaterThanOrEqual(2600);
   expect(at('memory-float')-at('memory-entrance')).toBeGreaterThanOrEqual(2600);
   expect(at('memory-rail')-at('memory-float')).toBeGreaterThanOrEqual(1950);
-  expect(at('memory-cta')-at('memory-rail')).toBeGreaterThanOrEqual(6300);
+  expect(at('memory-cta')-at('memory-rail')).toBeGreaterThanOrEqual(8300);
+  const review = await page.evaluate(() => (window as unknown as { railReview: {seen:string[];samples:{elapsed:number;x:number}[]} }).railReview);
+  expect(review.seen).toHaveLength(16);
+  const speeds = review.samples.slice(1).map((sample, index) => (review.samples[index].x - sample.x) / (sample.elapsed - review.samples[index].elapsed));
+  expect(speeds.length).toBeGreaterThanOrEqual(5);
+  expect(Math.max(...speeds) / Math.min(...speeds)).toBeLessThan(1.05);
   await assertNoOverflow(page);
   await page.getByRole("button", { name: "เปิดภาพความทรงจำ 16", exact: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
@@ -81,6 +109,7 @@ test("opening, outside pieces, assembled photo, all 16 memories, letter and repl
   await expect(page.locator(".experience")).toHaveAttribute("data-scene", "memory-cta");
   await page.getByRole("button", { name: "กดเพื่อไปต่อ", exact: true }).click();
   await expect(page.getByRole("heading", { name: /จดหมายปีใหม่/ })).toBeVisible();
+  await expect(page.locator('.memory-finale')).toHaveCSS('animation-name', 'letter-arrive');
   await expect(page.getByTestId("letter-body")).toHaveText("");
   await assertNoOverflow(page);
   await page.getByRole("button", { name: "ดูเซอร์ไพรส์อีกครั้ง" }).click();

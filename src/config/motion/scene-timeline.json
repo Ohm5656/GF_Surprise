@@ -14,7 +14,7 @@
     { "id": "puzzle-complete", "celebration": 650, "holdAfterCelebration": 2000, "next": "memory-entrance", "nextTrigger": "automatic" },
     { "id": "memory-entrance", "duration": 2650, "next": "memory-float", "note": "Sixteen cards enter with staggered starts; wait for final card to settle." },
     { "id": "memory-float", "duration": 2000, "next": "memory-rail", "note": "Float and small tilt around each settled position." },
-    { "id": "memory-rail", "morph": 650, "slide": 5000, "next": "memory-cta", "note": "Five seconds is the sliding portion after the morph." },
+    { "id": "memory-rail", "morph": 650, "slide": 7000, "next": "memory-cta", "note": "Seven seconds of steady sliding after the morph, showing all sixteen photos." },
     { "id": "memory-cta", "duration": "until click/tap/Enter/Space on button กดเพื่อไปต่อ", "next": "letter-transition" },
     { "id": "letter-transition", "duration": 1000, "next": "existing-letter-scene" }
   ],

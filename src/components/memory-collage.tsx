@@ -27,7 +27,7 @@ export function MemoryCollage({ frame, reducedMotion, failedAssets, loading, onN
   const rail = scene === "memory-rail" || scene === "memory-cta" || scene === "letter-transition";
   const morph = rail ? scene === "memory-rail" ? clamp(elapsed / durations.morph) : 1 : 0;
   const progress = scene === "memory-rail" ? clamp((elapsed - durations.morph) / durations.slide) : scene === "memory-cta" || scene === "letter-transition" ? 1 : 0;
-  const travel = (progress - Math.sin(progress * Math.PI * 2) / (Math.PI * 2)) * geometry.distance;
+  const travel = progress * geometry.distance;
   const turn = scene === "letter-transition" ? clamp(elapsed / durations.letter) : 0;
   const card = manifest.cards[active];
   function navigate(offset: number) { setActive(index => (index + offset + 16) % 16); }
