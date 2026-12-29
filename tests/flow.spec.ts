@@ -141,6 +141,7 @@ test("opening, outside pieces, assembled photo, all 16 memories, letter and repl
   await expect(page.locator(".experience")).toHaveAttribute("data-scene", "memory-cta");
   await page.getByRole("button", { name: "กดเพื่อไปต่อ", exact: true }).click();
   await expect(page.getByRole("heading", { name: /จดหมายปีใหม่/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "ดูเซอร์ไพรส์อีกครั้ง" })).toHaveCount(0);
   await expect(page.locator('.memory-finale')).toHaveCSS('animation-name', 'letter-arrive');
   await expect(page.getByTestId("letter-body")).toHaveText("");
   await assertNoOverflow(page);

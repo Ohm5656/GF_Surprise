@@ -60,7 +60,7 @@ export function TypedLetter({ reducedMotion, text, paused = false, elapsed, onCo
   </>;
 }
 
-function MemoryFinale({ opened, reducedMotion, paused, elapsed, onOpen, onReplay, onTypingComplete }: { opened: boolean; reducedMotion: boolean; paused: boolean; elapsed: number; onOpen: () => void; onReplay: () => void; onTypingComplete: () => void }) {
+function MemoryFinale({ opened, reducedMotion, paused, elapsed, onOpen, onTypingComplete }: { opened: boolean; reducedMotion: boolean; paused: boolean; elapsed: number; onOpen: () => void; onTypingComplete: () => void }) {
   useEffect(() => {
     if (opened || surprise.timing.photoToLetterMs <= 0) return;
     const timer = setTimeout(onOpen, surprise.timing.photoToLetterMs);
@@ -82,9 +82,8 @@ function MemoryFinale({ opened, reducedMotion, paused, elapsed, onOpen, onReplay
       </div>
     </article>
     {!opened && <button className="text-button photo-next" type="button" onClick={onOpen}>เปิดจดหมาย</button>}
-    {opened && <div className="finale-actions">
-      {surprise.extraPhotos.length > 0 && <div className="extra-photos">{surprise.extraPhotos.map((photo) => <figure key={photo.src}><img src={photo.src} alt={photo.alt} loading="lazy" /><figcaption>{photo.caption}</figcaption></figure>)}</div>}
-      <button type="button" className="text-button replay-button" onClick={onReplay}>ดูเซอร์ไพรส์อีกครั้ง</button>
+    {opened && surprise.extraPhotos.length > 0 && <div className="finale-actions">
+      <div className="extra-photos">{surprise.extraPhotos.map((photo) => <figure key={photo.src}><img src={photo.src} alt={photo.alt} loading="lazy" /><figcaption>{photo.caption}</figcaption></figure>)}</div>
     </div>}
   </section>;
 }
@@ -97,7 +96,7 @@ export function LetterSequence({ clock, frame, reducedMotion }: { clock: SceneCl
     if (frame.scene === "letter" && frame.elapsed >= 850 && typingDone && voice.ended && !frame.paused) clock.go("book-complete-hold");
   }, [clock, frame, typingDone, voice.ended]);
   return <>
-    <MemoryFinale opened reducedMotion={reducedMotion} paused={frame.paused} elapsed={frame.scene === "book-complete-hold" ? Number.MAX_SAFE_INTEGER : frame.elapsed} onOpen={() => clock.go("letter")} onReplay={clock.reset} onTypingComplete={onTypingComplete} />
+    <MemoryFinale opened reducedMotion={reducedMotion} paused={frame.paused} elapsed={frame.scene === "book-complete-hold" ? Number.MAX_SAFE_INTEGER : frame.elapsed} onOpen={() => clock.go("letter")} onTypingComplete={onTypingComplete} />
     {(voice.error || voice.blocked) && <div className="voice-controls" role="status"><p>{voice.error ? "โหลดเสียงไม่สำเร็จ" : "แตะเพื่อเล่นเสียง"}</p><button className="text-button" onClick={voice.retry}>เล่นเสียงอีกครั้ง</button><button className="text-button" onClick={voice.skip}>อ่านต่อโดยไม่ใช้เสียง</button></div>}
   </>;
 }
