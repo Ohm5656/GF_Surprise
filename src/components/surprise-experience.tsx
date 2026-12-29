@@ -9,6 +9,8 @@ import { MemoryCollage } from "./memory-collage";
 import { SceneClock, durations } from "@/lib/scene-clock";
 import memories from "@/config/memory-manifest.json";
 import { RomanceFinale } from "./romance-finale";
+import { HandwrittenText } from "./handwritten-text";
+import romance from "@/config/motion/letter-memory-finale.json";
 import { useLetterVoice } from "@/lib/use-letter-voice";
 import type { ClockFrame } from "@/lib/scene-clock";
 
@@ -105,7 +107,7 @@ export function SurpriseExperience() {
   const [clock] = useState(() => new SceneClock());
   const frame = useSyncExternalStore(clock.subscribe, clock.getSnapshot, clock.getSnapshot);
   const { scene, paused, elapsed } = frame;
-  const reducedMotion = useSyncExternalStore(subscribeMotion, getReducedMotion, () => true);
+  const reducedMotion = useSyncExternalStore(subscribeMotion, getReducedMotion, () => false);
   const [failedAssets, setFailedAssets] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const mainRef = useRef<HTMLElement>(null);
@@ -137,7 +139,7 @@ export function SurpriseExperience() {
     <Fireworks clock={clock} reducedMotion={reducedMotion} />
     <main ref={mainRef} tabIndex={-1} className="main-stage">
       {scene === "intro" && <section className="intro-scene text-center scene-enter" aria-labelledby="intro-heading">
-        <h1 id="intro-heading" lang="en">{surprise.intro.title}</h1>
+        <h1 id="intro-heading" lang="en"><HandwrittenText text={surprise.intro.title} progress={(elapsed - romance.intro.writingDelayMs) / romance.intro.writingDurationMs} reducedMotion={reducedMotion} /></h1>
         <div className="intro-gold-line" aria-hidden="true"><span>✧</span></div>
         {surprise.intro.personalNote && <p className="intro-note">{surprise.intro.personalNote}</p>}
         <button className="intro-button" onClick={() => clock.go("spark")}><span aria-hidden="true">✧</span><span>{surprise.intro.button}</span></button>

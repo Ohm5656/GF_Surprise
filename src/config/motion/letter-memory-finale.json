@@ -218,6 +218,8 @@
   },
   "intro": {
     "title": "To CakeCake",
+    "writingDelayMs": 250,
+    "writingDurationMs": 2400,
     "cta": "เปิดเซอร์ไพรส์",
     "headingFont": "Sacramento",
     "controlFont": "Noto Sans Thai",
