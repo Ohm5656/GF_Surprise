@@ -78,7 +78,6 @@ export function RomanceFinale({ frame, reducedMotion, onReplay }: { frame: Clock
       </div>
       <div className="monthly-stage" aria-label="สมุดภาพความทรงจำ 12 เดือน" style={{ opacity: 1 - dark, transform: `scale(${1 - dark * .08})` }}>
         <header className="monthly-board-heading"><span aria-hidden="true">✧</span><h1>ความทรงจำของเรา</h1><span aria-hidden="true">✧</span></header>
-        <div className="monthly-board-border" aria-hidden="true" />
         {config.monthlyMontage.months.slice(0, index + 1).map((_, which) => renderMonth(which))}
         <div className="monthly-glint" aria-hidden="true" style={{ opacity: reducedMotion ? 0 : Math.max(0, 1 - local / 850) * .65 }}>✧</div>
       </div>
