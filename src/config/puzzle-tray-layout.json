@@ -1,0 +1,25 @@
+{
+  "puzzle": "3x3 image jigsaw from the existing user-supplied couple photo",
+  "boardAspectRatio": "4:3",
+  "coordinateSystem": "percent of the whole puzzle scene, piece centers",
+  "desktop": {
+    "boardCenter": { "x": 50, "y": 51 },
+    "boardWidthPercent": 46,
+    "pieces": [
+      { "id": "r1-c1", "x": 14, "y": 28, "rotate": -12 },
+      { "id": "r1-c2", "x": 84, "y": 76, "rotate": 8 },
+      { "id": "r1-c3", "x": 50, "y": 10, "rotate": 11 },
+      { "id": "r2-c1", "x": 14, "y": 51, "rotate": 9 },
+      { "id": "r2-c2", "x": 85, "y": 28, "rotate": -8 },
+      { "id": "r2-c3", "x": 50, "y": 91, "rotate": -6 },
+      { "id": "r3-c1", "x": 15, "y": 75, "rotate": -7 },
+      { "id": "r3-c2", "x": 85, "y": 52, "rotate": 13 },
+      { "id": "r3-c3", "x": 68, "y": 10, "rotate": -10 }
+    ]
+  },
+  "mobile": {
+    "boardFirst": true,
+    "trayPlacement": "horizontal scroll region below board, showing all nine unplaced pieces",
+    "note": "The tray is visually adjacent to the paper; do not place pieces inside the board initially. Support tapping a piece then a slot as a drag alternative."
+  }
+}
