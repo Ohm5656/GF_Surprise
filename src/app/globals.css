@@ -45,8 +45,7 @@ img { max-width: 100%; }
 .fireworks.is-active { opacity: 1; }
 .fireworks canvas { width: 100%; height: 100%; }
 .puzzle-scene { width: min(1000px, 100%); }
-.puzzle-scene h1 { color: #f0d77c; font-size: clamp(18px, 2vw, 23px); font-weight: 500; }
-.puzzle-instruction { color: #d0cce0; font-size: 11px; margin: 5px 0 17px; line-height: 1.8; }
+.puzzle-scene h1 { margin: 0 0 18px; color: #f5dfa0; font-family: 'Noto Sans Thai', Tahoma, sans-serif; font-size: clamp(30px, 4vw, 48px); font-weight: 500; line-height: 1.5; white-space: nowrap; }
 .puzzle-workspace { position: relative; height: min(570px, calc(100svh - 190px)); min-height: 440px; }
 .puzzle-board { position: absolute; left: 50%; top: 51%; transform: translate(-50%, -50%); width: min(46%, 420px); aspect-ratio: 4 / 3; background: #ebe5d8; border: 2px solid #d6cdbb; border-radius: 4px; box-shadow: 0 0 0 5px #fff8dc15, 0 15px 50px #0005; }
 .board-base, .puzzle-images, .board-targets, .puzzle-hint, .assembled-image { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -125,7 +124,6 @@ img { max-width: 100%; }
   .new-year-number { font-size: 60px; margin-top: 14px; }
   .anniversary-title { margin: 28px 0; font-size: 19px; }
   .puzzle-scene { max-width: 400px; }
-  .puzzle-instruction { font-size: 10px; }
   .puzzle-workspace { min-height: 0; height: auto; }
   .puzzle-board { position: relative; top: auto; left: auto; transform: none; width: 100%; }
   .piece-tray { position: relative; display: flex; gap: 10px; padding: 18px 14px; margin: 14px -10px 0; overflow-x: auto; overscroll-behavior-x: contain; pointer-events: auto; scrollbar-width: thin; scrollbar-color: #c9b58c #101333; }

@@ -6,7 +6,7 @@ export const surprise = {
   anniversaryTitle: "สุขสันต์วันครบรอบ 2 ปี 2 เดือนนะอ้วนน",
   intro: { title: "To CakeCake", personalNote: "", button: "เปิดเซอร์ไพรส์" },
   celebration: { button: "เปิดภาพที่ซ่อนอยู่" },
-  puzzle: { title: "มีรูปซ่อนอยู่ในนี้", instruction: "ลากชิ้นภาพเข้าช่อง หรือเลือกชิ้นภาพแล้วแตะช่องที่ตรงกัน", completed: "ภาพสมบูรณ์แล้ว" },
+  puzzle: { title: "ลองประกอบดูสิ", instruction: "ลากชิ้นภาพเข้าช่อง หรือเลือกชิ้นภาพแล้วแตะช่องที่ตรงกัน", completed: "ภาพสมบูรณ์แล้ว" },
   collage: { showMonths: false, button: "เปิดจดหมาย" },
   photo: { src: "/reference-assets/couple-photo.webp", alt: "รูปคู่ต้นฉบับจากชุด Asset", caption: "" },
   letter: { title: "จดหมายปีใหม่", recipient: "", paragraphs: [] as string[], signature: "", voiceSrc: null as string | null, voiceStartOffsetMs: 0 },

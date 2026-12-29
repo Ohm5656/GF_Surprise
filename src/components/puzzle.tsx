@@ -87,11 +87,11 @@ export function Puzzle({ onComplete, onRestart, completeElapsed }: { onComplete:
     hintTimer.current = setTimeout(() => setHint(false), 2500);
   }
 
-  return <section className="puzzle-scene scene-enter text-center" aria-labelledby="puzzle-heading" onKeyDown={event => {
+  return <section className="puzzle-scene scene-enter text-center" aria-labelledby="puzzle-heading" aria-describedby="puzzle-instruction" onKeyDown={event => {
     if (event.key === "Escape") { setSelected(null); cancelDrag(); setHint(false); }
   }}>
     <h1 id="puzzle-heading">{surprise.puzzle.title}</h1>
-    <p className="puzzle-instruction">{surprise.puzzle.instruction}</p>
+    <p id="puzzle-instruction" className="sr-only">{surprise.puzzle.instruction}</p>
     <div className="puzzle-workspace">
       <div ref={boardRef} className={`puzzle-board ${complete ? "is-complete" : ""}`} data-testid="puzzle-board" data-complete={complete} aria-label="กระดานจิ๊กซอ 3 คอลัมน์ 3 แถว">
         <img className="board-base" src="/interaction/puzzle-board.svg" alt="" draggable={false} />
