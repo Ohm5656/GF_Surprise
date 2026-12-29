@@ -21,6 +21,8 @@ test("opening, outside pieces, assembled photo, all 16 memories, letter and repl
   await page.mouse.click(5, 5);
   await expect(page.locator('.experience')).toHaveAttribute('data-scene','intro');
   await enterPuzzle(page, name);
+  await expect(page.getByRole('heading', {name:'ลองประกอบดูสิ', exact:true})).toBeVisible();
+  expect(await page.locator('#puzzle-heading').evaluate(node => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(30);
   await assertNoOverflow(page);
   await expect(page.locator(".puzzle-images image")).toHaveCount(0);
   await expect(page.locator(".piece-tray [data-piece-id]")).toHaveCount(9);
@@ -155,6 +157,7 @@ test("opening, outside pieces, assembled photo, all 16 memories, letter and repl
   await page.screenshot({path:`test-results/${name}-book-hold.png`});
   await page.getByRole('button',{name:'เล่นแอนิเมชัน'}).click();
   await expect(page.locator('.experience')).toHaveAttribute('data-scene','monthly-memory');
+  await expect(page.locator('.monthly-board-border')).toHaveCount(0);
   const afterLetter = await page.evaluate(() => (window as unknown as {sceneHistory:{scene:string;time:number}[]}).sceneHistory);
   expect(afterLetter.find(item=>item.scene==='monthly-memory')!.time-afterLetter.find(item=>item.scene==='book-complete-hold')!.time).toBeGreaterThanOrEqual(2650);
   const monthlyIds = new Set<string>();
@@ -185,6 +188,15 @@ test("opening, outside pieces, assembled photo, all 16 memories, letter and repl
   await expect(page.locator('.finale-heart-art')).toHaveCount(0);
   await page.screenshot({path:`test-results/${name}-darken.png`});
   await expect(page.locator('.experience')).toHaveAttribute('data-scene','finale-heart');
+  const finalWriting = page.locator('.heart-message .handwritten-text');
+  await expect(finalWriting).toHaveAttribute('data-write-progress','0.000');
+  await expect.poll(async () => Number(await finalWriting.getAttribute('data-write-progress'))).toBeGreaterThan(.1);
+  await expect(page.locator('.finale-heart-art')).toHaveAttribute('data-draw-progress','1.000');
+  await page.getByRole('button',{name:'หยุดแอนิเมชัน'}).click();
+  const writtenAtPause = await finalWriting.getAttribute('data-write-progress');
+  await page.waitForTimeout(500);
+  await expect(finalWriting).toHaveAttribute('data-write-progress',writtenAtPause!);
+  await page.getByRole('button',{name:'เล่นแอนิเมชัน'}).click();
   await expect(page.locator('.experience')).toHaveAttribute('data-scene','finale-hold');
   await expect(page.getByRole('heading',{name:'ขอบคุณที่อยู่ด้วยกันนะ',exact:true})).toBeVisible();
   await expect(page.locator('.finale-heart-art')).toHaveAttribute('data-draw-progress','1.000');

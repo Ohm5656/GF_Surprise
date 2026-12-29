@@ -209,7 +209,7 @@
     "backgroundAtEnd": "#080916",
     "heartDrawMs": 1800,
     "textStartAfterHeartMs": 450,
-    "textRevealMs": 1100,
+    "textRevealMs": 2600,
     "text": "ขอบคุณที่อยู่ด้วยกันนะ",
     "heartAsset": "assets/heart-draw.svg",
     "hold": "indefinite; optional replay button",

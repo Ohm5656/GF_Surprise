@@ -4,6 +4,7 @@ import { useState, type CSSProperties } from "react";
 import config from "@/config/motion/letter-memory-finale.json";
 import manifest from "@/config/memory-manifest.json";
 import { type ClockFrame } from "@/lib/scene-clock";
+import { HandwrittenText } from "./handwritten-text";
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const heartPath = "M500 785C440 730 152 510 149 314C148 180 280 118 392 187C448 220 480 267 500 307C520 267 552 220 608 187C720 118 852 180 851 314C848 510 560 730 500 785Z";
@@ -21,7 +22,7 @@ export function RomanceFinale({ frame, reducedMotion, onReplay }: { frame: Clock
   const month = config.monthlyMontage.months[index];
   const dark = darkening ? clamp(elapsed / config.ending.darkenMs) : monthly ? 0 : 1;
   const heart = scene === "finale-heart" ? clamp(elapsed / config.ending.heartDrawMs) : scene === "finale-hold" ? 1 : 0;
-  const text = scene === "finale-heart" ? clamp((elapsed - config.ending.textStartAfterHeartMs) / config.ending.textRevealMs) : scene === "finale-hold" ? 1 : 0;
+  const text = scene === "finale-heart" ? clamp((elapsed - config.ending.heartDrawMs - config.ending.textStartAfterHeartMs) / config.ending.textRevealMs) : scene === "finale-hold" ? 1 : 0;
   const bookProgress = clamp(elapsed / config.entry.transitionToMonthOneMs);
 
   function renderMonth(which: number) {
@@ -90,7 +91,7 @@ export function RomanceFinale({ frame, reducedMotion, onReplay }: { frame: Clock
         <path d={heartPath} pathLength="1000" stroke="#F8B6C7" strokeOpacity=".37" strokeWidth="23" strokeLinecap="round" strokeLinejoin="round" filter="url(#romance-heart-glow)" strokeDasharray="1000" strokeDashoffset={1000 * (1 - (reducedMotion ? 1 : heart))} />
         <path d={heartPath} pathLength="1000" stroke="url(#romance-heart-ink)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1000" strokeDashoffset={1000 * (1 - (reducedMotion ? 1 : heart))} />
       </svg>
-      <h1 className="heart-message" style={{ opacity: text, transform: `translateY(${(1 - text) * 12}px)`, filter: `blur(${reducedMotion ? 0 : (1 - text) * 6}px)` }}>{config.ending.text}</h1>
+      <h1 className="heart-message"><HandwrittenText text={config.ending.text} progress={text} reducedMotion={reducedMotion} /></h1>
       {scene === "finale-hold" && <button className="text-button romance-replay" onClick={onReplay}>ดูเซอร์ไพรส์อีกครั้ง</button>}
     </div>}
   </section>;

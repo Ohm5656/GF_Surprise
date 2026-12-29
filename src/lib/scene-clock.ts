@@ -19,7 +19,7 @@ const automatic: Partial<Record<Scene, [number, Scene]>> = {
   "book-complete-hold": [romance.entry.holdAfterCompletionMs, "monthly-memory"],
   "monthly-memory": [monthlyDuration, "finale-darken"],
   "finale-darken": [romance.ending.darkenMs, "finale-heart"],
-  "finale-heart": [Math.max(romance.ending.heartDrawMs, romance.ending.textStartAfterHeartMs + romance.ending.textRevealMs), "finale-hold"],
+  "finale-heart": [romance.ending.heartDrawMs + romance.ending.textStartAfterHeartMs + romance.ending.textRevealMs, "finale-hold"],
 };
 
 /** The sole animation frame and progression clock, shared by Canvas and photos. */
