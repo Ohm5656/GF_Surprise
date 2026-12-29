@@ -9,6 +9,8 @@ test("opening, outside pieces, assembled photo, all 16 memories, letter and repl
   page.on("response", response => { if (response.status() >= 400 && new URL(response.url()).origin === "http://127.0.0.1:3100") errors.push(`${response.status()} ${response.url()}`); });
   const name = testInfo.project.name;
   await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'To CakeCake', exact: true })).toBeVisible();
+  await expect(page.locator('#intro-heading')).toHaveCSS('font-family', /Sacramento/);
   const introButton = page.getByRole('button', {name:'เปิดเซอร์ไพรส์',exact:true});
   const introBox = await introButton.boundingBox();
   expect(introBox!.width).toBeGreaterThanOrEqual(220);

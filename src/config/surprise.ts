@@ -4,7 +4,7 @@ export const surprise = {
   newYearTitle: "Happy New Year",
   year: "2027",
   anniversaryTitle: "สุขสันต์วันครบรอบ 2 ปี 2 เดือนนะอ้วนน",
-  intro: { title: "เซอร์ไพรส์ปีใหม่", personalNote: "", button: "เปิดเซอร์ไพรส์" },
+  intro: { title: "To CakeCake", personalNote: "", button: "เปิดเซอร์ไพรส์" },
   celebration: { button: "เปิดภาพที่ซ่อนอยู่" },
   puzzle: { title: "มีรูปซ่อนอยู่ในนี้", instruction: "ลากชิ้นภาพเข้าช่อง หรือเลือกชิ้นภาพแล้วแตะช่องที่ตรงกัน", completed: "ภาพสมบูรณ์แล้ว" },
   collage: { showMonths: false, button: "เปิดจดหมาย" },

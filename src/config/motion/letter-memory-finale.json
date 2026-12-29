@@ -217,11 +217,11 @@
     "boardHoldMs": 2200
   },
   "intro": {
-    "title": "เซอร์ไพรส์ปีใหม่",
+    "title": "To CakeCake",
     "cta": "เปิดเซอร์ไพรส์",
-    "headingFont": "Noto Serif Thai",
+    "headingFont": "Sacramento",
     "controlFont": "Noto Sans Thai",
-    "headingSizeCss": "clamp(38px, 5vw, 72px)",
+    "headingSizeCss": "clamp(64px, 8vw, 112px)",
     "ctaMinHeightPx": 56,
     "ctaMinWidthPx": 220,
     "note": "Keep original skyline and moon. Make heading and actual CTA hit area prominent, accessible, and responsive. Do not stretch invisible button hit area across the viewport."

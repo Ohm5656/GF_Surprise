@@ -137,7 +137,7 @@ export function SurpriseExperience() {
     <Fireworks clock={clock} reducedMotion={reducedMotion} />
     <main ref={mainRef} tabIndex={-1} className="main-stage">
       {scene === "intro" && <section className="intro-scene text-center scene-enter" aria-labelledby="intro-heading">
-        <h1 id="intro-heading">{surprise.intro.title}</h1>
+        <h1 id="intro-heading" lang="en">{surprise.intro.title}</h1>
         <div className="intro-gold-line" aria-hidden="true"><span>✧</span></div>
         {surprise.intro.personalNote && <p className="intro-note">{surprise.intro.personalNote}</p>}
         <button className="intro-button" onClick={() => clock.go("spark")}><span aria-hidden="true">✧</span><span>{surprise.intro.button}</span></button>
