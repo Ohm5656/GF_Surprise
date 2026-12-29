@@ -3,12 +3,12 @@
 import { useState, type CSSProperties } from "react";
 import config from "@/config/motion/letter-memory-finale.json";
 import manifest from "@/config/memory-manifest.json";
-import { surprise } from "@/config/surprise";
 import { type ClockFrame } from "@/lib/scene-clock";
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const heartPath = "M500 785C440 730 152 510 149 314C148 180 280 118 392 187C448 220 480 267 500 307C520 267 552 220 608 187C720 118 852 180 851 314C848 510 560 730 500 785Z";
 const monthLength = (month: typeof config.monthlyMontage.months[number]) => month.entranceMs + month.dwellMs + month.transitionMs;
+const tilts = [-7, 4, -3, 7, 5, -5, 6, -4, -6, 3, -4, 6];
 
 export function RomanceFinale({ frame, reducedMotion, onReplay }: { frame: ClockFrame; reducedMotion: boolean; onReplay: () => void }) {
   const [errors, setErrors] = useState<string[]>([]);
@@ -17,18 +17,22 @@ export function RomanceFinale({ frame, reducedMotion, onReplay }: { frame: Clock
   let index = 0, local = Math.max(0, elapsed - config.entry.transitionToMonthOneMs);
   if (monthly) {
     while (index < 11 && local >= monthLength(config.monthlyMontage.months[index])) local -= monthLength(config.monthlyMontage.months[index++]);
-  } else { index = 11; local = config.monthlyMontage.months[11].entranceMs; }
+  } else { index = 11; local = monthLength(config.monthlyMontage.months[11]); }
   const month = config.monthlyMontage.months[index];
   const dark = darkening ? clamp(elapsed / config.ending.darkenMs) : monthly ? 0 : 1;
   const heart = scene === "finale-heart" ? clamp(elapsed / config.ending.heartDrawMs) : scene === "finale-hold" ? 1 : 0;
   const text = scene === "finale-heart" ? clamp((elapsed - config.ending.textStartAfterHeartMs) / config.ending.textRevealMs) : scene === "finale-hold" ? 1 : 0;
   const bookProgress = clamp(elapsed / config.entry.transitionToMonthOneMs);
 
-  function renderMonth(which: number, previous = false) {
+  function renderMonth(which: number) {
     const item = config.monthlyMontage.months[which];
-    const p = previous ? 1 : monthly && index === 0 ? clamp(elapsed / (config.entry.transitionToMonthOneMs + item.entranceMs)) : clamp(local / item.entranceMs);
+    const previous = which < index || !monthly;
+    const p = previous ? 1 : clamp(local / item.entranceMs);
     const ease = 1 - (1 - p) ** 3, remaining = 1 - ease;
-    const exit = previous ? clamp(local / item.transitionMs) : 0;
+    const pin = previous ? 1 : clamp((local - item.entranceMs - item.dwellMs) / item.transitionMs);
+    const travel = pin * pin * (3 - 2 * pin);
+    const pinned = pin === 1;
+    const state = pinned ? "pinned" : pin > 0 ? "pinning" : p < 1 ? "entering" : "showing";
     let x = 0, y = 70 * remaining, rotation = -5 * remaining;
     switch (item.transitionStyle) {
       case "satin-slide": x = 150 * remaining; y = 15 * remaining; rotation = 5 * remaining; break;
@@ -38,22 +42,28 @@ export function RomanceFinale({ frame, reducedMotion, onReplay }: { frame: Clock
       case "soft-orbit": x = Math.cos(p * Math.PI) * 65 * remaining; y = Math.sin(p * Math.PI) * 45 * remaining; rotation = 7 * remaining; break;
       case "light-leak": x = -45 * remaining; y = 0; rotation = 3 * remaining; break;
     }
-    const scale = previous ? 1 - exit * .1 : .86 + ease * .14;
-    return <div key={item.month} className={`monthly-group ${previous ? "is-previous" : ""}`} data-month={item.month} data-current={!previous} data-transition={item.transitionStyle}
-      aria-hidden={previous} style={{ opacity: previous ? 1 - exit : p, zIndex: previous ? 2 : 3, transform: reducedMotion ? "none" : `translate(${x}px, ${y - exit * 20}px) rotate(${rotation}deg) scale(${scale})`, filter: reducedMotion ? "none" : `blur(${item.transitionStyle === "focus-pull" ? remaining * 10 : exit * 3}px)` }}>
-      <div className={`monthly-cards ${item.sources.length > 1 ? "is-pair" : ""}`}>
-        {item.photoIds.map((id, photoIndex) => {
+    // One mounted card travels from the foreground to its permanent board slot.
+    // All movement follows SceneClock, so pause/hidden-tab handling freezes the tape too.
+    const placement = reducedMotion ? (pinned ? 1 : 0) : travel;
+    const press = Math.sin(clamp((pin - .8) / .2) * Math.PI) * .045;
+    return <div key={item.month} className="monthly-group" data-month={item.month} data-current={which === index && monthly} data-state={state} data-transition={item.transitionStyle}
+      style={{ "--column": which % 4, "--row": Math.floor(which / 4), "--mobile-column": which % 3, "--mobile-row": Math.floor(which / 3),
+        left: `calc(50% * ${1 - placement} + var(--slot-x) * ${placement})`,
+        top: `calc(49% * ${1 - placement} + var(--slot-y) * ${placement})`,
+        width: `calc(var(--featured-width) * ${1 - placement} + var(--pinned-width) * ${placement})`,
+        opacity: previous || reducedMotion ? 1 : p, zIndex: pinned ? which + 1 : 20,
+        transform: `translate(-50%, -50%) translate(${reducedMotion ? 0 : x * (1 - travel)}px, ${reducedMotion ? 0 : y * (1 - travel) - Math.sin(pin * Math.PI) * 35}px)`,
+        filter: reducedMotion ? "none" : `blur(${item.transitionStyle === "focus-pull" ? remaining * 8 : 0}px)` } as CSSProperties}>
+        {item.photoIds.map(id => {
           const photo = manifest.cards.find(card => card.id === id)!;
-          const wave = reducedMotion ? 0 : Math.sin(total / 1500 + photoIndex * 2) * 3;
-          return <figure className="monthly-card" key={id} data-photo-id={id} style={{ transform: `translateY(${wave}px) rotate(${item.sources.length > 1 ? photoIndex === 0 ? -4 : 4 : -2}deg)` }}>
-            <img src={photo.src} alt={`ภาพความทรงจำเดือน ${item.month}${item.sources.length > 1 ? ` รูปที่ ${photoIndex + 1}` : ""}`} style={{ objectPosition: photo.focalPoint }} draggable={false}
+          return <figure className="monthly-card" key={id} data-photo-id={id} style={{ transform: reducedMotion ? "none" : `perspective(900px) rotate(${rotation * (1 - travel) - 2 * (1 - travel) + tilts[which] * travel}deg) rotateX(${-Math.sin(pin * Math.PI) * 10}deg) scale(${(.9 + ease * .1) * (1 - press)})` }}>
+            <span className="monthly-tape" aria-hidden="true" style={{ opacity: clamp((pin - .72) / .28), transform: `translateX(-50%) rotate(-7deg) scaleY(${.6 + clamp((pin - .72) / .28) * .4})` }} />
+            <img src={photo.src} alt={`ภาพความทรงจำเดือน${item.label}`} style={{ objectPosition: photo.focalPoint }} draggable={false}
               onError={() => setErrors(current => current.includes(id) ? current : [...current, id])} />
             {errors.includes(id) && <span className="monthly-image-error">โหลดภาพไม่สำเร็จ</span>}
-            {photo.caption && <figcaption>{photo.caption}</figcaption>}
+            <figcaption><span className="monthly-caption-heart" aria-hidden="true">♡</span>{item.label}<span className="monthly-caption-heart" aria-hidden="true">♡</span></figcaption>
           </figure>;
         })}
-      </div>
-      {surprise.collage.showMonths && <p className="monthly-label">{item.month}</p>}
     </div>;
   }
 
@@ -66,9 +76,10 @@ export function RomanceFinale({ frame, reducedMotion, onReplay }: { frame: Clock
             backgroundPosition: `${i % 2 * 100}% ${Math.floor(i / 2) % 2 * 100}%`, transform: `rotate(${reducedMotion ? i * 38 : total / 30 + i * 48}deg) rotateY(${reducedMotion ? 0 : Math.sin(total / 850 + i) * 65}deg)`, filter: `blur(${i % 3 === 0 ? 1 : 0}px)` } as CSSProperties} />;
         })}
       </div>
-      <div className="monthly-stage" style={{ opacity: 1 - dark, transform: `scale(${1 - dark * .08})` }}>
-        {monthly && index > 0 && local < month.transitionMs && renderMonth(index - 1, true)}
-        {renderMonth(index)}
+      <div className="monthly-stage" aria-label="สมุดภาพความทรงจำ 12 เดือน" style={{ opacity: 1 - dark, transform: `scale(${1 - dark * .08})` }}>
+        <header className="monthly-board-heading"><span aria-hidden="true">✧</span><h1>ความทรงจำของเรา</h1><span aria-hidden="true">✧</span></header>
+        <div className="monthly-board-border" aria-hidden="true" />
+        {config.monthlyMontage.months.slice(0, index + 1).map((_, which) => renderMonth(which))}
         <div className="monthly-glint" aria-hidden="true" style={{ opacity: reducedMotion ? 0 : Math.max(0, 1 - local / 850) * .65 }}>✧</div>
       </div>
       {monthly && index === 0 && bookProgress < 1 && <div className="book-to-photo" aria-hidden="true" style={{ opacity: 1 - bookProgress, transform: `perspective(900px) rotateY(${-80 * bookProgress}deg) scale(${1 - bookProgress * .25})` }} />}

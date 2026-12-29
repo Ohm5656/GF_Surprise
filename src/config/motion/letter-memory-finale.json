@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "unit": "milliseconds",
   "entry": {
     "trigger": "book typing complete AND voice narration ended if a voice track is present; otherwise book typing complete",
@@ -9,11 +9,11 @@
   },
   "monthlyMontage": {
     "count": 12,
-    "photoCount": 16,
+    "photoCount": 12,
     "autoPlay": true,
-    "monthOrder": "1..12; keep a/b variants in their month",
-    "monthLabels": "preserve labels already present in the site or asset mapping; do not repeat them",
-    "background": "night sky, restrained rose petals and glints",
+    "monthOrder": "1..12; one handpicked photo per month, prefer a couple photo",
+    "monthLabels": "Thai handwritten month names on the lower white border of each Polaroid",
+    "background": "night sky with an accumulating taped Polaroid scrapbook, restrained rose petals and glints",
     "petalSprite": "assets/rose-petal-sprite.png",
     "maxPetals": {
       "desktop": 10,
@@ -31,61 +31,55 @@
         ],
         "dwellMs": 2200,
         "entranceMs": 650,
-        "transitionMs": 620,
+        "transitionMs": 1000,
         "transitionStyle": "page-lift",
-        "label": "retain existing month label; do not duplicate if already visible",
-        "layout": "one large readable Polaroid"
+        "label": "มกราคม",
+        "layout": "one large Polaroid, then shrink and tape into its chronological scrapbook slot"
       },
       {
         "month": 2,
         "photoIds": [
-          "memory-02",
-          "memory-03"
+          "memory-02"
         ],
         "sources": [
-          "/memory/month-02-a.webp",
-          "/memory/month-02-b.webp"
+          "/memory/month-02-a.webp"
         ],
-        "dwellMs": 2600,
+        "dwellMs": 2200,
         "entranceMs": 650,
-        "transitionMs": 620,
+        "transitionMs": 1000,
         "transitionStyle": "satin-slide",
-        "label": "retain existing month label; do not duplicate if already visible",
-        "layout": "paired cards with alternating depth"
+        "label": "กุมภาพันธ์",
+        "layout": "one large Polaroid, then shrink and tape into its chronological scrapbook slot"
       },
       {
         "month": 3,
         "photoIds": [
-          "memory-04",
-          "memory-05"
+          "memory-04"
         ],
         "sources": [
-          "/memory/month-03-a.webp",
-          "/memory/month-03-b.webp"
+          "/memory/month-03-a.webp"
         ],
-        "dwellMs": 2600,
+        "dwellMs": 2200,
         "entranceMs": 650,
-        "transitionMs": 620,
+        "transitionMs": 1000,
         "transitionStyle": "rose-whirl",
-        "label": "retain existing month label; do not duplicate if already visible",
-        "layout": "paired cards with alternating depth"
+        "label": "มีนาคม",
+        "layout": "one large Polaroid, then shrink and tape into its chronological scrapbook slot"
       },
       {
         "month": 4,
         "photoIds": [
-          "memory-06",
-          "memory-07"
+          "memory-06"
         ],
         "sources": [
-          "/memory/month-04-a.webp",
-          "/memory/month-04-b.webp"
+          "/memory/month-04-a.webp"
         ],
-        "dwellMs": 2600,
+        "dwellMs": 2200,
         "entranceMs": 650,
-        "transitionMs": 620,
+        "transitionMs": 1000,
         "transitionStyle": "focus-pull",
-        "label": "retain existing month label; do not duplicate if already visible",
-        "layout": "paired cards with alternating depth"
+        "label": "เมษายน",
+        "layout": "one large Polaroid, then shrink and tape into its chronological scrapbook slot"
       },
       {
         "month": 5,
@@ -97,10 +91,10 @@
         ],
         "dwellMs": 2200,
         "entranceMs": 650,
-        "transitionMs": 620,
+        "transitionMs": 1000,
         "transitionStyle": "diagonal-sweep",
-        "label": "retain existing month label; do not duplicate if already visible",
-        "layout": "one large readable Polaroid"
+        "label": "พฤษภาคม",
+        "layout": "one large Polaroid, then shrink and tape into its chronological scrapbook slot"
       },
       {
         "month": 6,
@@ -112,10 +106,10 @@
         ],
         "dwellMs": 2200,
         "entranceMs": 650,
-        "transitionMs": 620,
+        "transitionMs": 1000,
         "transitionStyle": "soft-orbit",
-        "label": "retain existing month label; do not duplicate if already visible",
-        "layout": "one large readable Polaroid"
+        "label": "มิถุนายน",
+        "layout": "one large Polaroid, then shrink and tape into its chronological scrapbook slot"
       },
       {
         "month": 7,
@@ -127,10 +121,10 @@
         ],
         "dwellMs": 2200,
         "entranceMs": 650,
-        "transitionMs": 620,
+        "transitionMs": 1000,
         "transitionStyle": "light-leak",
-        "label": "retain existing month label; do not duplicate if already visible",
-        "layout": "one large readable Polaroid"
+        "label": "กรกฎาคม",
+        "layout": "one large Polaroid, then shrink and tape into its chronological scrapbook slot"
       },
       {
         "month": 8,
@@ -142,10 +136,10 @@
         ],
         "dwellMs": 2200,
         "entranceMs": 650,
-        "transitionMs": 620,
+        "transitionMs": 1000,
         "transitionStyle": "page-lift",
-        "label": "retain existing month label; do not duplicate if already visible",
-        "layout": "one large readable Polaroid"
+        "label": "สิงหาคม",
+        "layout": "one large Polaroid, then shrink and tape into its chronological scrapbook slot"
       },
       {
         "month": 9,
@@ -157,10 +151,10 @@
         ],
         "dwellMs": 2200,
         "entranceMs": 650,
-        "transitionMs": 620,
+        "transitionMs": 1000,
         "transitionStyle": "rose-whirl",
-        "label": "retain existing month label; do not duplicate if already visible",
-        "layout": "one large readable Polaroid"
+        "label": "กันยายน",
+        "layout": "one large Polaroid, then shrink and tape into its chronological scrapbook slot"
       },
       {
         "month": 10,
@@ -172,10 +166,10 @@
         ],
         "dwellMs": 2200,
         "entranceMs": 650,
-        "transitionMs": 620,
+        "transitionMs": 1000,
         "transitionStyle": "focus-pull",
-        "label": "retain existing month label; do not duplicate if already visible",
-        "layout": "one large readable Polaroid"
+        "label": "ตุลาคม",
+        "layout": "one large Polaroid, then shrink and tape into its chronological scrapbook slot"
       },
       {
         "month": 11,
@@ -187,32 +181,30 @@
         ],
         "dwellMs": 2200,
         "entranceMs": 650,
-        "transitionMs": 620,
+        "transitionMs": 1000,
         "transitionStyle": "satin-slide",
-        "label": "retain existing month label; do not duplicate if already visible",
-        "layout": "one large readable Polaroid"
+        "label": "พฤศจิกายน",
+        "layout": "one large Polaroid, then shrink and tape into its chronological scrapbook slot"
       },
       {
         "month": 12,
         "photoIds": [
-          "memory-15",
-          "memory-16"
+          "memory-15"
         ],
         "sources": [
-          "/memory/month-12-a.webp",
-          "/memory/month-12-b.webp"
+          "/memory/month-12-a.webp"
         ],
-        "dwellMs": 2600,
+        "dwellMs": 2200,
         "entranceMs": 650,
-        "transitionMs": 620,
+        "transitionMs": 1000,
         "transitionStyle": "soft-orbit",
-        "label": "retain existing month label; do not duplicate if already visible",
-        "layout": "paired cards with alternating depth"
+        "label": "ธันวาคม",
+        "layout": "one large Polaroid, then shrink and tape into its chronological scrapbook slot"
       }
     ]
   },
   "ending": {
-    "after": "month 12 photo(s) fully shown",
+    "after": "month 12 is taped down and the complete twelve-month scrapbook has been held",
     "darkenMs": 1400,
     "backgroundAtEnd": "#080916",
     "heartDrawMs": 1800,
@@ -221,7 +213,8 @@
     "text": "ขอบคุณที่อยู่ด้วยกันนะ",
     "heartAsset": "assets/heart-draw.svg",
     "hold": "indefinite; optional replay button",
-    "note": "Fade after all sixteen real photos have been displayed; do not cut month 12 short."
+    "note": "Let every selected photo finish its dwell and taping animation, then hold the complete board before darkening.",
+    "boardHoldMs": 2200
   },
   "intro": {
     "title": "เซอร์ไพรส์ปีใหม่",

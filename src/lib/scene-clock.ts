@@ -2,7 +2,7 @@ import timeline from "@/config/motion/scene-timeline.json";
 import romance from "@/config/motion/letter-memory-finale.json";
 
 export type Scene = "intro" | "spark" | "fireworks" | "greeting" | "puzzle" | "puzzle-complete" | "memory-entrance" | "memory-float" | "memory-rail" | "memory-cta" | "letter-transition" | "letter" | "book-complete-hold" | "monthly-memory" | "finale-darken" | "finale-heart" | "finale-hold";
-export const monthlyDuration = romance.entry.transitionToMonthOneMs + romance.monthlyMontage.months.reduce((total, month) => total + month.entranceMs + month.dwellMs + month.transitionMs, 0);
+export const monthlyDuration = romance.entry.transitionToMonthOneMs + romance.monthlyMontage.months.reduce((total, month) => total + month.entranceMs + month.dwellMs + month.transitionMs, 0) + romance.ending.boardHoldMs;
 export type ClockFrame = { scene: Scene; elapsed: number; total: number; delta: number; paused: boolean };
 const state = (id: string) => timeline.states.find(s => s.id === id)!;
 export const durations = {

@@ -161,7 +161,9 @@ test("opening, outside pieces, assembled photo, all 16 memories, letter and repl
     await expect.poll(() => group.evaluate(node => Number(getComputedStyle(node).opacity))).toBeGreaterThanOrEqual(.99);
     const ids = await group.locator('[data-photo-id]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('data-photo-id')!));
     ids.forEach(id=>monthlyIds.add(id));
-    expect(ids.length).toBe([2,3,4,12].includes(month)?2:1);
+    expect(ids).toHaveLength(1);
+    await expect(group.locator('figcaption')).toContainText(['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'][month-1]);
+    await expect(page.locator('.monthly-group[data-state="pinned"]')).toHaveCount(month-1);
     await expect.poll(() => group.locator('img').evaluateAll(images=>images.every(image=>(image as HTMLImageElement).naturalWidth>0))).toBe(true);
     if ([1,2,12].includes(month)) await page.screenshot({path:`test-results/${name}-month-${month}.png`});
     if (month===6) {
@@ -172,7 +174,10 @@ test("opening, outside pieces, assembled photo, all 16 memories, letter and repl
       await page.getByRole('button',{name:'เล่นแอนิเมชัน'}).click();
     }
   }
-  expect(monthlyIds.size).toBe(16);
+  expect(monthlyIds.size).toBe(12);
+  await expect(page.locator('.monthly-group[data-state="pinned"]')).toHaveCount(12);
+  await assertNoOverflow(page);
+  await page.screenshot({path:`test-results/${name}-monthly-board.png`});
   await expect(page.locator('.experience')).toHaveAttribute('data-scene','finale-darken');
   await expect(page.locator('.finale-heart-art')).toHaveCount(0);
   await page.screenshot({path:`test-results/${name}-darken.png`});

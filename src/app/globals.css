@@ -222,14 +222,19 @@ img { max-width: 100%; }
 .romance-scene { position: relative; min-height: 100svh; overflow: hidden; background: radial-gradient(ellipse at 50% 55%, #a05c7422, transparent 60%); }
 .rose-petals { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
 .rose-petal { position: absolute; display: block; background: url('/interaction/rose-petal-sprite.png') 0 0 / 200% 200%; pointer-events: none; }
-.monthly-stage { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; perspective: 1000px; }
-.monthly-group { position: absolute; width: 100%; padding: 40px; text-align: center; }
-.monthly-cards { display: flex; justify-content: center; align-items: center; gap: 35px; }
-.monthly-card { position: relative; margin: 0; padding: 12px 12px 42px; width: min(460px, 65vw); background: #fffaf0; box-shadow: 0 20px 55px #0008, inset 0 0 0 1px #f5dec7; color: #675064; }
-.monthly-card img { display: block; width: 100%; height: min(50svh, 400px); object-fit: contain; background: #eee6db; }
-.is-pair .monthly-card { width: min(380px, 38vw); }
-.monthly-card figcaption { margin: 12px 0 -26px; font-size: 14px; }
-.monthly-label { margin: 25px 0 0; color: #f6dbb4; font-family: 'Noto Serif Thai', serif; font-size: 22px; }
+.monthly-stage { position: absolute; inset: 0; z-index: 1; perspective: 1000px; --featured-width: min(420px, 70vw, 59svh); --pinned-width: min(200px, 18vw, 23svh); }
+.monthly-board-heading { position: absolute; top: 4svh; left: 0; width: 100%; display: flex; gap: 18px; align-items: center; justify-content: center; color: #eed8b8; }
+.monthly-board-heading h1 { margin: 0; font-family: 'Charm', cursive; font-weight: 400; font-size: clamp(22px, 2.8vw, 34px); text-shadow: 0 2px 16px #d3a4cb55; }
+.monthly-board-heading > span { font-size: 18px; color: #d3ae8c; }
+.monthly-board-border { position: absolute; inset: 13svh 7vw 8svh; border: 1px dashed #e9c5a52b; border-radius: 42% 7% 40% 6% / 5% 40% 6% 35%; pointer-events: none; }
+.monthly-group { position: absolute; --slot-x: calc(18.5% + var(--column) * 21%); --slot-y: calc(26% + var(--row) * 26%); text-align: center; will-change: left, top, width, transform; }
+.monthly-card { container-type: inline-size; position: relative; margin: 0; padding: 3% 3% 0; width: 100%; background: #fffaf0; box-shadow: 0 20px 55px #0008, inset 0 0 0 1px #f5dec7; color: #795465; transform-origin: center; }
+.monthly-card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #eee6db; }
+.monthly-card figcaption { display: flex; align-items: center; justify-content: center; gap: .5em; min-height: 2.3em; margin: 0; font-family: 'Charm', 'Noto Sans Thai', cursive; font-weight: 400; font-size: clamp(12px, 9cqw, 32px); line-height: 1.8; white-space: nowrap; }
+.monthly-caption-heart { font-family: 'Noto Sans Thai', sans-serif; font-size: .65em; color: #bd8392; }
+.monthly-tape { position: absolute; z-index: 2; left: 50%; top: -5%; width: 36%; height: 13%; background: repeating-linear-gradient(90deg, #e9c5baaa 0 4px, #f4d6cbaa 4px 8px); box-shadow: 0 1px 3px #492f3926; clip-path: polygon(2% 0, 98% 0, 100% 15%, 98% 30%, 100% 50%, 98% 70%, 100% 90%, 98% 100%, 2% 100%, 0 85%, 2% 65%, 0 45%, 2% 25%, 0 10%); }
+.monthly-group[data-state='pinned'] { will-change: auto; }
+.monthly-group[data-state='pinned'] .monthly-card { box-shadow: 0 5px 14px #0006, inset 0 0 0 1px #f5dec7; }
 .monthly-image-error { position: absolute; inset: 15%; background: #eee6db; display: grid; place-items: center; font-size: 13px; }
 .monthly-glint { position: absolute; left: 16%; top: 25%; color: #f8d8a5; text-shadow: 0 0 18px #f6dc95; font-size: 28px; pointer-events: none; }
 .book-to-photo { position: absolute; top: 20%; left: 20%; width: 60%; height: 60%; z-index: 5; transform-origin: left; background: #fff5e3 url('/reference-assets/decor/letter-paper-simple.svg') center / 100% 100%; box-shadow: 0 15px 50px #0005; pointer-events: none; }
@@ -244,12 +249,10 @@ img { max-width: 100%; }
   .intro-scene h1 { font-size: clamp(38px, 10vw, 48px); line-height: 1.55; max-width: 300px; margin: auto; }
   .intro-gold-line { margin: 20px auto 38px; width: 120px; }
   .intro-button { min-width: 230px; min-height: 58px; font-size: 17px; }
-  .monthly-group { padding: 24px 18px; }
-  .monthly-cards { gap: 12px; }
-  .monthly-card { padding: 8px 8px 30px; width: 82vw; }
-  .monthly-card img { height: 48svh; }
-  .is-pair .monthly-card { width: 43vw; padding: 6px 6px 25px; }
-  .is-pair .monthly-card img { height: 31svh; }
+  .monthly-stage { --featured-width: min(78vw, 55svh); --pinned-width: min(25vw, 21svh); }
+  .monthly-group { --slot-x: calc(19% + var(--mobile-column) * 31%); --slot-y: calc(24% + var(--mobile-row) * 19%); }
+  .monthly-board-heading { top: 8svh; gap: 12px; }
+  .monthly-board-border { inset: 16svh 5vw 10svh; }
   .rose-petal:nth-child(n+6) { display: none; }
   .heart-message { top: 48%; font-size: 21px; padding: 0 20px; }
 }
