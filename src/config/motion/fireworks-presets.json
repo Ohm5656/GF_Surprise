@@ -1,0 +1,36 @@
+{
+  "version": 3,
+  "coordinateSpace": "normalized 0..1 viewport; centers above skyline; avoid covering primary text for long",
+  "palette": ["#d3f9ff", "#71d9fc", "#6fefa9", "#bd91ff", "#f6a2d9", "#ffe6a8"],
+  "cues": [
+    { "at": 0, "kind": "rocket", "launchX": 0.31, "burstX": 0.35, "burstY": 0.33, "burstAt": 820, "preset": "cyanPeony" },
+    { "at": 310, "kind": "rocket", "launchX": 0.76, "burstX": 0.72, "burstY": 0.24, "burstAt": 1040, "preset": "violetGold" },
+    { "at": 1220, "kind": "rocket", "launchX": 0.57, "burstX": 0.53, "burstY": 0.39, "burstAt": 650, "preset": "mintWillow" },
+    { "at": 2100, "kind": "rocket", "launchX": 0.20, "burstX": 0.23, "burstY": 0.22, "burstAt": 720, "preset": "pinkPeony" },
+    { "at": 2800, "kind": "rocket", "launchX": 0.84, "burstX": 0.83, "burstY": 0.42, "burstAt": 850, "preset": "goldPalm" },
+    { "at": 3700, "kind": "rocket", "launchX": 0.47, "burstX": 0.45, "burstY": 0.22, "burstAt": 690, "preset": "whiteStrobe" },
+    { "at": 4600, "kind": "rocket", "launchX": 0.67, "burstX": 0.62, "burstY": 0.35, "burstAt": 750, "preset": "blueGold" },
+    { "at": 5200, "kind": "rocket", "launchX": 0.15, "burstX": 0.17, "burstY": 0.44, "burstAt": 620, "preset": "greenWillow" },
+    { "at": 5860, "kind": "rocket", "launchX": 0.79, "burstX": 0.78, "burstY": 0.19, "burstAt": 690, "preset": "finale" }
+  ],
+  "presets": {
+    "cyanPeony": { "colors": ["#d3f9ff", "#71d9fc"], "rings": 2, "softGlow": true, "fallingSparks": true },
+    "violetGold": { "colors": ["#bd91ff", "#ffe6a8"], "rings": 2, "softGlow": true, "fallingSparks": true },
+    "mintWillow": { "colors": ["#6fefa9", "#d3f9ff"], "rings": 1, "softGlow": true, "fallingSparks": true },
+    "pinkPeony": { "colors": ["#f6a2d9", "#bd91ff"], "rings": 2, "softGlow": true, "fallingSparks": true },
+    "goldPalm": { "colors": ["#ffe6a8", "#f6a2d9"], "rings": 2, "softGlow": true, "fallingSparks": true },
+    "whiteStrobe": { "colors": ["#ffffff", "#71d9fc"], "rings": 2, "softGlow": true, "fallingSparks": true },
+    "blueGold": { "colors": ["#71d9fc", "#ffe6a8"], "rings": 2, "softGlow": true, "fallingSparks": true },
+    "greenWillow": { "colors": ["#6fefa9", "#ffe6a8"], "rings": 1, "softGlow": true, "fallingSparks": true },
+    "finale": { "colors": ["#d3f9ff", "#71d9fc", "#6fefa9", "#bd91ff", "#f6a2d9", "#ffe6a8"], "rings": 3, "softGlow": true, "fallingSparks": true }
+  },
+  "rendering": {
+    "rocketTrail": "bright moving head and tapered fading tail",
+    "burst": "dense radial spokes with randomized speed and angle; inner flash, outer colored bloom, gravity and drag",
+    "secondary": "short glitter crackles after primary bloom and soft falling willow sparks",
+    "light": "brief radial sky glow and gentle skyline illumination under each burst",
+    "avoid": "perfectly uniform hollow circles of thin dashes; long-lived full-screen flash"
+  },
+  "memoryScenes": { "activity": "sparser, lower brightness bursts behind cards and lettering", "pointerEvents": "none" },
+  "performance": { "dprCap": 2, "maxActiveParticlesDesktop": 1100, "maxActiveParticlesMobile": 450, "particlePool": true }
+}

@@ -1,6 +1,31 @@
 import { test, expect } from "@playwright/test";
 import { enterPuzzle, solve, assertNoOverflow } from "./helpers";
 
+test("completion pause/reset cancels progression, failed photos have retry and a working exit", async ({ page }) => {
+  let failPhoto = true;
+  await page.route("**/memory/month-03-a.webp*", route => failPhoto ? route.fulfill({status:404, body:"missing"}) : route.continue());
+  await enterPuzzle(page);
+  await solve(page, "keyboard");
+  await page.getByRole("button", {name:"หยุดแอนิเมชัน"}).click();
+  const elapsed = await page.locator('.experience').getAttribute('data-elapsed');
+  await page.waitForTimeout(900);
+  await expect(page.locator('.experience')).toHaveAttribute('data-elapsed',elapsed!);
+  await expect(page.locator('.experience')).toHaveAttribute('data-scene','puzzle-complete');
+  await page.getByRole('button',{name:'เริ่มใหม่',exact:true}).click();
+  await page.getByRole('button',{name:'เล่นแอนิเมชัน'}).click();
+  await page.waitForTimeout(3000);
+  await expect(page.locator('.experience')).toHaveAttribute('data-scene','puzzle');
+  await expect(page.locator('[data-placed="true"]')).toHaveCount(0);
+  await solve(page,'keyboard');
+  await expect(page.getByRole('button',{name:'กดเพื่อไปต่อ'})).toBeVisible({timeout:20000});
+  await expect(page.getByText('มีภาพโหลดไม่สำเร็จ 1 ใบ สามารถไปต่อได้')).toBeVisible();
+  failPhoto = false;
+  await page.getByRole('button',{name:'ลองโหลดรูปอีกครั้ง'}).click();
+  await expect(page.locator('.asset-error')).toHaveCount(0);
+  await page.getByRole('button',{name:'กดเพื่อไปต่อ'}).click();
+  await expect(page.getByRole('heading',{name:/จดหมายปีใหม่/})).toBeVisible();
+});
+
 test("pause and hidden tab freeze the opening clock; resume continues the same cue", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "เปิดเซอร์ไพรส์", exact: true }).focus();

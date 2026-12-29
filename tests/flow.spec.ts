@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { enterPuzzle, solve, assertNoOverflow, dragPiece } from "./helpers";
+test.use({ video: "on" });
 
 test("opening, outside pieces, assembled photo, all 16 memories, letter and replay", async ({ page }, testInfo) => {
   const errors: string[] = [];
@@ -32,24 +33,42 @@ test("opening, outside pieces, assembled photo, all 16 memories, letter and repl
   await page.getByRole("button", { name: "ดูภาพใบ้" }).click();
   await expect(page.getByAltText("ภาพต้นฉบับสำหรับช่วยต่อ")).toBeVisible();
   await expect(page.getByAltText("ภาพต้นฉบับสำหรับช่วยต่อ")).not.toBeVisible();
+  await page.evaluate(() => {
+    const history: { scene: string; time: number }[] = [];
+    (window as unknown as { sceneHistory: typeof history }).sceneHistory = history;
+    new MutationObserver(() => { const scene = document.querySelector('.experience')!.getAttribute('data-scene')!; if (history.at(-1)?.scene !== scene) history.push({ scene, time: performance.now() }); }).observe(document.querySelector('.experience')!, { attributes: true, attributeFilter: ['data-scene'] });
+  });
   await solve(page, name === "mobile" ? "tap" : "mouse");
   await expect(page.getByAltText("ภาพคู่ที่ประกอบครบแล้ว")).toBeVisible();
   await page.screenshot({ path: `test-results/${name}-assembled.png`, animations: "disabled" });
-  await expect(page.locator(".experience")).toHaveAttribute("data-scene", "puzzle");
-  await page.getByRole("button", { name: "ดูความทรงจำของเรา" }).click();
-  await expect(page.locator(".collage-card")).toHaveCount(16);
-  await expect.poll(() => page.locator(".collage-card img").evaluateAll(images => images.every(img => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0))).toBe(true);
-  const months = await page.locator(".collage-card").evaluateAll(cards => cards.map(card => Number(card.getAttribute("data-month"))));
+  await expect(page.locator(".experience")).toHaveAttribute("data-scene", "puzzle-complete");
+  await expect(page.locator('.experience')).toHaveAttribute('data-scene', 'memory-entrance');
+  await expect(page.locator(".motion-photo")).toHaveCount(16);
+  await expect.poll(() => page.locator(".motion-photo img").evaluateAll(images => images.every(img => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0))).toBe(true);
+  const months = await page.locator(".motion-photo").evaluateAll(cards => cards.map(card => Number(card.getAttribute("data-month"))));
   expect(months).toEqual([1, 2, 2, 3, 3, 4, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12]);
-  expect(await page.locator(".collage-card img").evaluateAll(images => new Set(images.map(img => (img as HTMLImageElement).src)).size)).toBe(16);
-  await expect(page.locator('.collage-card[data-settled="true"]')).toHaveCount(16);
-  if (name !== "mobile") {
-    expect(await page.locator(".collage-card").evaluateAll(cards => cards.every(card => {
-      const r = card.getBoundingClientRect();
-      return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && getComputedStyle(card).opacity === "1";
-    }))).toBe(true);
-  }
-  await page.screenshot({ path: `test-results/${name}-collage.png`, fullPage: true });
+  expect(await page.locator(".motion-photo img").evaluateAll(images => new Set(images.map(img => (img as HTMLImageElement).src)).size)).toBe(16);
+  await expect(page.locator('.experience')).toHaveAttribute('data-scene', 'memory-float');
+  await page.screenshot({ path: `test-results/${name}-collage.png` });
+  await expect(page.locator('.experience')).toHaveAttribute('data-scene', 'memory-rail');
+  await page.waitForTimeout(900);
+  await page.getByRole('button', {name:'หยุดแอนิเมชัน'}).click();
+  const before = await page.locator('.motion-photo').first().boundingBox();
+  const pausedTime = await page.locator('.experience').getAttribute('data-elapsed');
+  await page.waitForTimeout(700);
+  expect(await page.locator('.experience').getAttribute('data-elapsed')).toBe(pausedTime);
+  expect(await page.locator('.motion-photo').first().boundingBox()).toEqual(before);
+  await expect(page.getByRole('button', {name:'กดเพื่อไปต่อ'})).toHaveCount(0);
+  await page.screenshot({ path: `test-results/${name}-rail.png` });
+  await page.getByRole('button', {name:'เล่นแอนิเมชัน'}).click();
+  await expect(page.getByRole('button', {name:'กดเพื่อไปต่อ'})).toBeVisible();
+  await expect(page.locator('.experience')).toHaveAttribute('data-scene', 'memory-cta');
+  const timings = await page.evaluate(() => (window as unknown as { sceneHistory: {scene:string;time:number}[] }).sceneHistory);
+  const at = (scene:string) => timings.find(t=>t.scene===scene)!.time;
+  expect(at('memory-entrance')-at('puzzle-complete')).toBeGreaterThanOrEqual(2600);
+  expect(at('memory-float')-at('memory-entrance')).toBeGreaterThanOrEqual(2600);
+  expect(at('memory-rail')-at('memory-float')).toBeGreaterThanOrEqual(1950);
+  expect(at('memory-cta')-at('memory-rail')).toBeGreaterThanOrEqual(6300);
   await assertNoOverflow(page);
   await page.getByRole("button", { name: "เปิดภาพความทรงจำ 16", exact: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
@@ -59,8 +78,8 @@ test("opening, outside pieces, assembled photo, all 16 memories, letter and repl
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).not.toBeVisible();
   await page.waitForTimeout(1500);
-  await expect(page.locator(".experience")).toHaveAttribute("data-scene", "collage");
-  await page.getByRole("button", { name: "เปิดจดหมาย", exact: true }).click();
+  await expect(page.locator(".experience")).toHaveAttribute("data-scene", "memory-cta");
+  await page.getByRole("button", { name: "กดเพื่อไปต่อ", exact: true }).click();
   await expect(page.getByRole("heading", { name: /จดหมายปีใหม่/ })).toBeVisible();
   await expect(page.getByTestId("letter-body")).toHaveText("");
   await assertNoOverflow(page);

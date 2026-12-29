@@ -156,3 +156,38 @@ img { max-width: 100%; }
 @keyframes mobile-card-arrive { from { opacity: 0; transform: translateY(60px) rotate(calc(var(--rotation) * 2)); } to { opacity: 1; transform: rotate(var(--rotation)); } }
 [data-paused="true"] *, [data-paused="true"] *::before, [data-paused="true"] *::after { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0ms !important; } }
+/* Motion v3: the scene clock positions the same sixteen cards throughout. */
+.scene-memory-entrance .main-stage, .scene-memory-float .main-stage, .scene-memory-rail .main-stage, .scene-memory-cta .main-stage, .scene-letter-transition .main-stage { display: block; padding: 0; }
+.memory-motion { position: relative; width: 100%; min-height: 100svh; overflow: clip; }
+.motion-viewport { position: absolute; inset: 0; width: 100%; height: 100svh; overflow: hidden; }
+.motion-photo { position: absolute; padding: 0; border: 0; transform-origin: center; }
+.motion-photo figure { margin: 0; padding: 8px 8px 29px; background: #fffdf5; color: #51465b; box-shadow: 0 8px 22px #0006; position: relative; }
+.motion-photo img { display: block; width: 100%; height: clamp(110px, 23svh, 200px); object-fit: contain; background: #ece7dc; }
+.motion-photo figcaption { font-size: 11px; margin: 6px 0 -18px; }
+.motion-photo:enabled:hover, .motion-photo:focus-visible { z-index: 40 !important; filter: drop-shadow(0 0 7px #ffedb2); }
+.rail-metric { display: flex; gap: 18px; padding: 0 24px; width: 100%; visibility: hidden; position: absolute; }
+.rail-metric span { flex: 0 0 clamp(150px, 18vw, 240px); height: 1px; }
+.rail-heading { position: absolute; z-index: 30; top: 5svh; width: 100%; text-align: center; pointer-events: none; }
+.rail-heading .new-year-title { font-size: clamp(54px, 8vw, 105px); animation: none; }
+.rail-year { font-family: 'Allura', cursive; font-size: 32px; line-height: 1; text-shadow: 0 0 14px #a2a3ff; }
+.rail-footer { position: absolute; z-index: 30; top: 75svh; width: 100%; padding: 0 22px; text-align: center; }
+.rail-footer .anniversary-title { animation: none; margin: 0 0 16px; }
+.memory-continue { min-width: 170px; background: #6454aedd; color: #fff9e8; border-color: #f7dc9a; }
+.asset-error { position: absolute; inset: 12px; display: grid; place-items: center; background: #eee8dd; color: #705f5a; font-size: 12px; }
+.asset-status { position: absolute; inset: 40% 0; text-align: center; }
+.rail-footer [role='status'] { font-size: 11px; }
+.paper-portal { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; background: radial-gradient(ellipse, #fff3ca88, #cfb6ff18 45%, transparent 75%); pointer-events: none; }
+.paper-portal > div { width: min(600px, 80vw); height: min(450px, 60svh); transform-origin: left center; background: linear-gradient(90deg, #d7c7aa, #fff8e7 10%, #efe2cb); box-shadow: 0 0 80px #fff0bd99; border-radius: 3px 15px 15px 3px; }
+.puzzle-success { position: absolute; inset: 0; pointer-events: none; border: 2px solid #fff1ba; background: linear-gradient(110deg, transparent 25%, #fff7d855 48%, transparent 70%); background-size: 300% 100%; box-shadow: 0 0 25px #ffe7a7; }
+.puzzle-success span { position: absolute; color: #fff6d4; font-size: 32px; text-shadow: 0 0 15px #ffedaa; }
+.puzzle-success span:nth-child(1) { top: 20%; left: 15%; } .puzzle-success span:nth-child(2) { top: 65%; left: 70%; } .puzzle-success span:nth-child(3) { top: 25%; left: 75%; }
+.scene-puzzle-complete .night-sky { filter: brightness(.55); }
+@media(max-width:600px) {
+  .motion-photo figure { padding: 5px 5px 19px; }
+  .motion-photo img { height: 15svh; }
+  .is-rail .motion-photo img { height: 23svh; }
+  .rail-heading { top: 10svh; }
+  .rail-heading .new-year-title { font-size: clamp(45px, 12.8vw, 76px); }
+  .rail-footer { top: 72svh; }
+  .rail-footer .anniversary-title { font-size: 17px; line-height: 1.9; }
+}

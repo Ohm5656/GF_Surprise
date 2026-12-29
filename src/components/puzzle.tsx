@@ -7,7 +7,7 @@ import { surprise } from "@/config/surprise";
 
 type Drag = { piece: number; pointerId: number; startX: number; startY: number; x: number; y: number; width: number; height: number; dx: number; dy: number; moved: boolean };
 
-export function Puzzle({ onComplete }: { onComplete: () => void }) {
+export function Puzzle({ onComplete, onRestart, completeElapsed }: { onComplete: () => void; onRestart: () => void; completeElapsed: number | null }) {
   const [placed, setPlaced] = useState<number[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -34,6 +34,7 @@ export function Puzzle({ onComplete }: { onComplete: () => void }) {
       } }));
     }
     setPlaced(current => current.includes(piece) ? current : [...current, piece]);
+    if (placed.length === 8) onComplete();
     setSelected(null);
     setStatus(`วางชิ้นภาพแล้ว ${placed.length + 1} จาก 9 ชิ้น`);
   }
@@ -77,7 +78,7 @@ export function Puzzle({ onComplete }: { onComplete: () => void }) {
 
   function restart() {
     if (hintTimer.current) clearTimeout(hintTimer.current);
-    setHint(false); setPlaced([]); setSnapOffsets({}); setSelected(null); cancelDrag(); setStatus("เริ่มใหม่แล้ว");
+    setHint(false); setPlaced([]); setSnapOffsets({}); setSelected(null); cancelDrag(); setStatus("เริ่มใหม่แล้ว"); onRestart();
   }
 
   function showHint() {
@@ -106,6 +107,7 @@ export function Puzzle({ onComplete }: { onComplete: () => void }) {
         </div>
         {hint && !complete && <img className="puzzle-hint" src={assetUrl(assets.image.file)} alt="ภาพต้นฉบับสำหรับช่วยต่อ" />}
         {complete && <img className="assembled-image" src={assetUrl(assets.image.file)} alt="ภาพคู่ที่ประกอบครบแล้ว" />}
+        {complete && <div className="puzzle-success" aria-hidden="true" style={{ opacity: Math.max(0, 1 - (completeElapsed ?? 0) / 650), backgroundPosition: `${(completeElapsed ?? 0) / 650 * 100}% 50%` }}><span>✧</span><span>✧</span><span>✧</span></div>}
       </div>
       <div className="piece-tray" role="group" aria-label="ชิ้นภาพรอบกระดาน เลื่อนเพื่อเลือกชิ้นภาพ">
         {assets.puzzle.pieces.map((piece, index) => {
@@ -130,6 +132,5 @@ export function Puzzle({ onComplete }: { onComplete: () => void }) {
     </div>
     <p className="puzzle-progress" role="status">{complete ? surprise.puzzle.completed : `${placed.length} / 9`}</p>
     <p className="sr-only" role="status">{status}</p>
-    {complete && <button type="button" className="primary-button" onClick={onComplete}>ดูความทรงจำของเรา</button>}
   </section>;
 }

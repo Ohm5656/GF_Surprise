@@ -7,7 +7,7 @@ export async function enterPuzzle(page: Page, capture?: string) {
   await page.getByRole("button", { name: "เปิดเซอร์ไพรส์", exact: true }).click();
   const canvas = page.locator(".fireworks canvas");
   if (capture) {
-    for (const [name, elapsed] of [["spark", 2200], ["rockets", 4800], ["fireworks", 7500]] as const) {
+    for (const [name, elapsed] of [["spark", 1000], ["rockets", 2600], ["fireworks", 5700]] as const) {
       await expect.poll(async () => Number(await canvas.getAttribute("data-elapsed"))).toBeGreaterThan(elapsed);
       await page.screenshot({ path: `test-results/${capture}-${name}.png` });
     }

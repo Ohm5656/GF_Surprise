@@ -1,0 +1,28 @@
+{
+  "version": 3,
+  "unit": "milliseconds",
+  "referenceClips": {
+    "opening": "820209852.500665.mp4",
+    "photoRail": "820214017.825561.mp4 (web area around 4–7 seconds only)"
+  },
+  "states": [
+    { "id": "intro", "trigger": "user opens surprise", "next": "spark" },
+    { "id": "spark", "duration": 2300, "next": "fireworks" },
+    { "id": "fireworks", "duration": 7500, "next": "greeting" },
+    { "id": "greeting", "duration": 2200, "next": "puzzle", "note": "Keep existing greeting and entry controls if the site requires an explicit start to puzzle." },
+    { "id": "puzzle", "duration": "until all 9 pieces correctly placed", "next": "puzzle-complete" },
+    { "id": "puzzle-complete", "celebration": 650, "holdAfterCelebration": 2000, "next": "memory-entrance", "nextTrigger": "automatic" },
+    { "id": "memory-entrance", "duration": 2650, "next": "memory-float", "note": "Sixteen cards enter with staggered starts; wait for final card to settle." },
+    { "id": "memory-float", "duration": 2000, "next": "memory-rail", "note": "Float and small tilt around each settled position." },
+    { "id": "memory-rail", "morph": 650, "slide": 5000, "next": "memory-cta", "note": "Five seconds is the sliding portion after the morph." },
+    { "id": "memory-cta", "duration": "until click/tap/Enter/Space on button กดเพื่อไปต่อ", "next": "letter-transition" },
+    { "id": "letter-transition", "duration": 1000, "next": "existing-letter-scene" }
+  ],
+  "globalRules": [
+    "Use a single scene clock and finite state transitions, not independent looping timers for progression.",
+    "Pause freezes elapsed scene time, CSS/WAAPI motion and Canvas particle time; resume continues from the same position.",
+    "Unsubscribe animation frames, timers and observers on state exit or component unmount.",
+    "During memory CTA keep gentle photo rail drift and quiet distant fireworks; never auto-advance to the letter.",
+    "If a browser tab is hidden, suspend animation time and resume without skipping states."
+  ]
+}

@@ -1,13 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { surprise } from "@/config/surprise";
 import { assetUrl } from "@/lib/assets";
 import { Fireworks } from "./fireworks";
 import { Puzzle } from "./puzzle";
 import { MemoryCollage } from "./memory-collage";
+import { SceneClock, durations } from "@/lib/scene-clock";
+import memories from "@/config/memory-manifest.json";
 
-type Scene = "intro" | "opening" | "celebration" | "puzzle" | "collage" | "photo" | "letter";
 const motionQuery = "(prefers-reduced-motion: reduce)";
 const subscribeMotion = (callback: () => void) => {
   const media = window.matchMedia(motionQuery);
@@ -16,39 +17,26 @@ const subscribeMotion = (callback: () => void) => {
 };
 const getReducedMotion = () => window.matchMedia(motionQuery).matches;
 
-function Celebration({ onNext, running, reducedMotion }: { onNext: () => void; running: boolean; reducedMotion: boolean }) {
-  const [ready, setReady] = useState(false);
-  const elapsed = useRef(0);
-  useEffect(() => {
-    if (!running) return;
-    let frame = 0, previous = 0;
-    function tick(time: number) {
-      if (previous && !document.hidden) elapsed.current += Math.min(time - previous, 50);
-      previous = time;
-      if (elapsed.current >= (reducedMotion ? 300 : surprise.timing.celebrationButtonMs)) setReady(true);
-      else frame = requestAnimationFrame(tick);
-    }
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [running, reducedMotion]);
+function Celebration({ onNext, ready }: { onNext: () => void; ready: boolean }) {
   return <section className="celebration-scene text-center" aria-labelledby="new-year-heading">
     <h1 id="new-year-heading" className="new-year-title">{surprise.newYearTitle}</h1>
     <p className="new-year-number">{surprise.year}</p>
-    <p className="anniversary-title" style={{ animationDelay: `${surprise.timing.anniversaryMs}ms` }}>{surprise.anniversaryTitle}</p>
-    <div className={`celebration-action ${ready ? "is-ready" : ""}`}><button type="button" className="primary-button" disabled={!ready} onClick={onNext}>{surprise.celebration.button}</button></div>
+    <p className="anniversary-title">{surprise.anniversaryTitle}</p>
+    <div className={`celebration-action ${ready ? "is-ready" : ""}`}><button className="primary-button" disabled={!ready} onClick={onNext}>{surprise.celebration.button}</button></div>
   </section>;
 }
 
-export function TypedLetter({ reducedMotion, text, paused = false }: { reducedMotion: boolean; text: string; paused?: boolean }) {
+export function TypedLetter({ reducedMotion, text, paused = false, elapsed }: { reducedMotion: boolean; text: string; paused?: boolean; elapsed?: number }) {
   const graphemes = useMemo(() => typeof Intl.Segmenter === "function"
     ? Array.from(new Intl.Segmenter("th", { granularity: "grapheme" }).segment(text), (part) => part.segment)
     : Array.from(text), [text]);
   const [visible, setVisible] = useState(0);
   const [showAll, setShowAll] = useState(false);
-  const finished = reducedMotion || showAll || visible >= graphemes.length;
+  const count = elapsed === undefined ? visible : Math.max(0, Math.floor((elapsed - surprise.timing.letterStartMs) / surprise.timing.typingGraphemeMs));
+  const finished = reducedMotion || showAll || count >= graphemes.length;
 
   useEffect(() => {
-    if (finished || paused || graphemes.length === 0) return;
+    if (elapsed !== undefined || finished || paused || graphemes.length === 0) return;
     let interval: ReturnType<typeof setInterval> | undefined;
     const start = setTimeout(() => {
       interval = setInterval(() => {
@@ -56,19 +44,19 @@ export function TypedLetter({ reducedMotion, text, paused = false }: { reducedMo
       }, surprise.timing.typingGraphemeMs);
     }, surprise.timing.letterStartMs);
     return () => { clearTimeout(start); if (interval) clearInterval(interval); };
-  }, [graphemes, finished, paused]);
+  }, [graphemes, finished, paused, elapsed]);
 
   return <>
     <div className="letter-body" data-testid="letter-body" data-finished={finished}>
       <p className="sr-only">{text}</p>
-      <p aria-hidden="true" className="whitespace-pre-wrap">{finished ? text : graphemes.slice(0, visible).join("")}{!finished && <span className="typing-cursor">|</span>}</p>
+      <p aria-hidden="true" className="whitespace-pre-wrap">{finished ? text : graphemes.slice(0, count).join("")}{!finished && <span className="typing-cursor">|</span>}</p>
     </div>
     {surprise.letter.signature && <p className="letter-signature" style={{ opacity: finished ? 1 : 0 }}>{surprise.letter.signature}</p>}
     {!finished && <button type="button" className="show-all" onClick={() => setShowAll(true)}>แสดงข้อความทั้งหมด</button>}
   </>;
 }
 
-function MemoryFinale({ opened, reducedMotion, paused, onOpen, onReplay }: { opened: boolean; reducedMotion: boolean; paused: boolean; onOpen: () => void; onReplay: () => void }) {
+function MemoryFinale({ opened, reducedMotion, paused, elapsed, onOpen, onReplay }: { opened: boolean; reducedMotion: boolean; paused: boolean; elapsed: number; onOpen: () => void; onReplay: () => void }) {
   useEffect(() => {
     if (opened || surprise.timing.photoToLetterMs <= 0) return;
     const timer = setTimeout(onOpen, surprise.timing.photoToLetterMs);
@@ -86,7 +74,7 @@ function MemoryFinale({ opened, reducedMotion, paused, onOpen, onReplay }: { ope
       <div className="letter-content">
         <h1 id="letter-heading"><span aria-hidden="true">✧ · </span>{surprise.letter.title}<span aria-hidden="true"> · ♡</span></h1>
         {surprise.letter.recipient && <p className="letter-recipient">{surprise.letter.recipient}</p>}
-        {opened && <TypedLetter text={surprise.letter.paragraphs.join("\n\n")} reducedMotion={reducedMotion} paused={paused} />}
+        {opened && <TypedLetter text={surprise.letter.paragraphs.join("\n\n")} reducedMotion={reducedMotion} paused={paused} elapsed={elapsed} />}
       </div>
     </article>
     {!opened && <button className="text-button photo-next" type="button" onClick={onOpen}>เปิดจดหมาย</button>}
@@ -98,37 +86,51 @@ function MemoryFinale({ opened, reducedMotion, paused, onOpen, onReplay }: { ope
 }
 
 export function SurpriseExperience() {
-  const [scene, setScene] = useState<Scene>("intro");
-  const [motionRequested, setMotionRequested] = useState(true);
-  const [run, setRun] = useState(0);
+  const [clock] = useState(() => new SceneClock());
+  const frame = useSyncExternalStore(clock.subscribe, clock.getSnapshot, clock.getSnapshot);
+  const { scene, paused, elapsed } = frame;
   const reducedMotion = useSyncExternalStore(subscribeMotion, getReducedMotion, () => true);
-  const motion = motionRequested && !reducedMotion;
+  const [failedAssets, setFailedAssets] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
   const mainRef = useRef<HTMLElement>(null);
-  const toCelebration = useCallback(() => setScene("celebration"), []);
-  const toPuzzle = useCallback(() => setScene("puzzle"), []);
-  const toCollage = useCallback(() => setScene("collage"), []);
-  const toLetter = useCallback(() => setScene("letter"), []);
-
+  useEffect(() => clock.start(), [clock]);
   useEffect(() => {
-    mainRef.current?.focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior: "instant" });
+    let live = true;
+    const images: HTMLImageElement[] = [];
+    const pending = new Set(memories.cards.map(card => card.src));
+    const failed = new Set<string>();
+    const finish = () => { if (live && pending.size === 0) { setFailedAssets([...failed]); setLoading(false); clock.setAssetsReady(true); } };
+    memories.cards.forEach(card => {
+      const image = new Image(); images.push(image);
+      image.onload = () => { pending.delete(card.src); finish(); };
+      image.onerror = () => { failed.add(card.src); pending.delete(card.src); finish(); };
+      image.src = card.src;
+    });
+    const timeout = setTimeout(() => { pending.forEach(src => failed.add(src)); pending.clear(); finish(); }, 8000);
+    return () => { live = false; clearTimeout(timeout); images.forEach(image => { image.onload = null; image.onerror = null; }); };
+  }, [clock]);
+  useEffect(() => {
+    if (["intro", "greeting", "puzzle", "memory-entrance", "memory-cta", "letter"].includes(scene)) {
+      mainRef.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: "instant" });
+    }
   }, [scene]);
-
-  return <div className={`experience scene-${scene}`} data-scene={scene} data-motion={motion} data-paused={!motionRequested}>
+  const memory = scene.startsWith("memory-") || scene === "letter-transition";
+  const complete = scene === "puzzle-complete";
+  return <div className={`experience scene-${scene}`} data-scene={scene} data-elapsed={Math.round(elapsed)} data-motion={!reducedMotion} data-paused={paused}>
     <div className="night-sky" aria-hidden="true"><div className="skyline" /><img className="moon" src="/interaction/moon-glow.png" alt="" /></div>
-    {(scene === "intro" || scene === "opening" || scene === "celebration") && <Fireworks key={run} mode={scene} running={motionRequested} reducedMotion={reducedMotion} onComplete={toCelebration} />}
+    <Fireworks clock={clock} reducedMotion={reducedMotion} />
     <main ref={mainRef} tabIndex={-1} className="main-stage">
       {scene === "intro" && <section className="intro-scene text-center scene-enter" aria-labelledby="intro-heading">
         <h1 id="intro-heading">{surprise.intro.title}</h1>
         {surprise.intro.personalNote && <p className="intro-note">{surprise.intro.personalNote}</p>}
-        <button type="button" className="intro-button" onClick={() => setScene("opening")}><span>{surprise.intro.button}</span></button>
+        <button className="intro-button" onClick={() => clock.go("spark")}><span>{surprise.intro.button}</span></button>
       </section>}
-      {scene === "opening" && <p className="sr-only" role="status">ประกายดาวกำลังเปิดท้องฟ้า รอชมพลุปีใหม่</p>}
-      {scene === "celebration" && <Celebration onNext={toPuzzle} running={motionRequested} reducedMotion={reducedMotion} />}
-      {scene === "puzzle" && <Puzzle onComplete={toCollage} />}
-      {scene === "collage" && <MemoryCollage onNext={toLetter} />}
-      {(scene === "photo" || scene === "letter") && <MemoryFinale opened={scene === "letter"} reducedMotion={reducedMotion} paused={!motionRequested} onOpen={toLetter} onReplay={() => { setRun(value => value + 1); setMotionRequested(true); setScene("intro"); }} />}
+      {(scene === "spark" || scene === "fireworks") && <p className="sr-only" role="status">ประกายดาวและพลุปีใหม่</p>}
+      {scene === "greeting" && <Celebration ready={elapsed >= durations.greeting} onNext={() => clock.go("puzzle")} />}
+      {(scene === "puzzle" || complete) && <Puzzle completeElapsed={complete ? elapsed : null} onRestart={() => clock.go("puzzle")} onComplete={() => clock.go("puzzle-complete")} />}
+      {memory && <MemoryCollage frame={frame} reducedMotion={reducedMotion} failedAssets={failedAssets} loading={loading} onNext={() => clock.go("letter-transition")} />}
+      {scene === "letter" && <MemoryFinale opened reducedMotion={reducedMotion} paused={paused} elapsed={elapsed} onOpen={() => clock.go("letter")} onReplay={clock.reset} />}
     </main>
-    {scene !== "intro" && <button type="button" className="motion-button" aria-label={motionRequested ? "หยุดแอนิเมชัน" : "เล่นแอนิเมชัน"} aria-pressed={motionRequested} onClick={() => setMotionRequested((value) => !value)}>{motionRequested ? "Ⅱ" : "▷"}</button>}
+    {scene !== "intro" && <button className="motion-button" aria-label={paused ? "เล่นแอนิเมชัน" : "หยุดแอนิเมชัน"} aria-pressed={!paused} onClick={clock.pause}>{paused ? "▷" : "Ⅱ"}</button>}
   </div>;
 }
