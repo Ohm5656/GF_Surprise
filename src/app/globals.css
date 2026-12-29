@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "@fontsource/noto-sans-thai/400.css";
 @import "@fontsource/noto-sans-thai/500.css";
+@import "@fontsource/noto-serif-thai/500.css";
+@import "@fontsource/noto-serif-thai/600.css";
 @import "@fontsource/charm/400.css";
 @import "@fontsource/allura/400.css";
 @import "@fontsource/sacramento/400.css";
@@ -201,4 +203,53 @@ img { max-width: 100%; }
   .rail-heading .new-year-title { font-size: clamp(45px, 12.8vw, 76px); }
   .rail-footer { top: 72svh; }
   .rail-footer .anniversary-title { font-size: 17px; line-height: 1.9; }
+}
+/* Romance v4 */
+.intro-scene { min-height: auto; padding: 0 0 4svh; width: min(860px, 100%); }
+.intro-scene h1 { font-family: 'Noto Serif Thai', 'Noto Sans Thai', serif; font-size: clamp(38px, 5vw, 72px); font-weight: 600; line-height: 1.45; color: #f8e5b7; margin: 0; padding: 8px 0; text-shadow: 0 2px 24px #cfaf6745; }
+.intro-gold-line { width: 150px; height: 2px; margin: 24px auto 48px; position: relative; background: linear-gradient(90deg, transparent, #e4c88a, transparent); animation: intro-line 1.2s .2s both; }
+.intro-gold-line span { position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); color: #fce8b6; padding: 0 12px; background: transparent; font-size: 22px; }
+.intro-button { position: relative; inset: auto; display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: auto; min-width: 240px; min-height: 60px; margin: 0 auto; padding: 14px 30px; border-radius: 999px; border: 1px solid #dcc18b; color: #fae9c4; background: linear-gradient(140deg, #2c294cbb, #10162de0); box-shadow: inset 0 1px 0 #fff0c326, 0 8px 30px #0005, 0 0 26px #ddbc6712; font-size: 18px; overflow: hidden; transition: transform .2s, background .2s, box-shadow .2s; }
+.intro-button span { border: 0; padding: 0; text-shadow: none; }
+.intro-button::after { content: ''; position: absolute; inset: -30% auto -30% -60%; width: 35%; transform: skewX(-20deg); background: linear-gradient(90deg, transparent, #ffe9ba40, transparent); animation: intro-sheen 1.2s 1s both; pointer-events: none; }
+.intro-button:hover { transform: translateY(-3px); box-shadow: 0 10px 34px #0006, 0 0 24px #f0cd9e30; color: #fff4dd; }
+.intro-button:active { transform: scale(.98); }
+.intro-button:focus-visible { outline: 3px solid #fff0bd; outline-offset: 6px; }
+@keyframes intro-line { from { opacity: 0; transform: scaleX(.2); } to { opacity: 1; transform: scaleX(1); } }
+@keyframes intro-sheen { from { left: -60%; } to { left: 130%; } }
+.scene-book-complete-hold .night-sky, .scene-monthly-memory .night-sky, .scene-finale-darken .night-sky { filter: brightness(.5); }
+.scene-monthly-memory .main-stage, .scene-finale-darken .main-stage, .scene-finale-heart .main-stage, .scene-finale-hold .main-stage { display: block; padding: 0; }
+.romance-scene { position: relative; min-height: 100svh; overflow: hidden; background: radial-gradient(ellipse at 50% 55%, #a05c7422, transparent 60%); }
+.rose-petals { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.rose-petal { position: absolute; display: block; background: url('/interaction/rose-petal-sprite.png') 0 0 / 200% 200%; pointer-events: none; }
+.monthly-stage { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; perspective: 1000px; }
+.monthly-group { position: absolute; width: 100%; padding: 40px; text-align: center; }
+.monthly-cards { display: flex; justify-content: center; align-items: center; gap: 35px; }
+.monthly-card { position: relative; margin: 0; padding: 12px 12px 42px; width: min(460px, 65vw); background: #fffaf0; box-shadow: 0 20px 55px #0008, inset 0 0 0 1px #f5dec7; color: #675064; }
+.monthly-card img { display: block; width: 100%; height: min(50svh, 400px); object-fit: contain; background: #eee6db; }
+.is-pair .monthly-card { width: min(380px, 38vw); }
+.monthly-card figcaption { margin: 12px 0 -26px; font-size: 14px; }
+.monthly-label { margin: 25px 0 0; color: #f6dbb4; font-family: 'Noto Serif Thai', serif; font-size: 22px; }
+.monthly-image-error { position: absolute; inset: 15%; background: #eee6db; display: grid; place-items: center; font-size: 13px; }
+.monthly-glint { position: absolute; left: 16%; top: 25%; color: #f8d8a5; text-shadow: 0 0 18px #f6dc95; font-size: 28px; pointer-events: none; }
+.book-to-photo { position: absolute; top: 20%; left: 20%; width: 60%; height: 60%; z-index: 5; transform-origin: left; background: #fff5e3 url('/reference-assets/decor/letter-paper-simple.svg') center / 100% 100%; box-shadow: 0 15px 50px #0005; pointer-events: none; }
+.romance-darkness { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+.heart-finale { position: relative; min-height: 100svh; display: grid; place-items: center; z-index: 7; }
+.finale-heart-art { width: min(800px, 96vw); max-height: 86svh; overflow: visible; }
+.heart-message { position: absolute; top: 48%; left: 0; width: 100%; padding: 0 24px; text-align: center; font-family: 'Noto Serif Thai', 'Noto Sans Thai', serif; font-size: clamp(21px, 3vw, 38px); font-weight: 500; line-height: 1.6; color: #f8d9c7; }
+.romance-replay { position: absolute; bottom: 7svh; font-size: 12px; }
+.voice-controls { position: fixed; bottom: 60px; left: 50%; transform: translateX(-50%); background: #171633f0; padding: 12px 20px; border: 1px solid #c2ae83; border-radius: 8px; text-align: center; z-index: 40; font-size: 12px; }
+@media(max-width:600px) {
+  .intro-scene { padding: 0 0 5svh; }
+  .intro-scene h1 { font-size: clamp(38px, 10vw, 48px); line-height: 1.55; max-width: 300px; margin: auto; }
+  .intro-gold-line { margin: 20px auto 38px; width: 120px; }
+  .intro-button { min-width: 230px; min-height: 58px; font-size: 17px; }
+  .monthly-group { padding: 24px 18px; }
+  .monthly-cards { gap: 12px; }
+  .monthly-card { padding: 8px 8px 30px; width: 82vw; }
+  .monthly-card img { height: 48svh; }
+  .is-pair .monthly-card { width: 43vw; padding: 6px 6px 25px; }
+  .is-pair .monthly-card img { height: 31svh; }
+  .rose-petal:nth-child(n+6) { display: none; }
+  .heart-message { top: 48%; font-size: 21px; padding: 0 20px; }
 }

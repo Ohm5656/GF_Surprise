@@ -1,6 +1,74 @@
 import { test, expect } from "@playwright/test";
 import { enterPuzzle, solve, assertNoOverflow } from "./helpers";
 
+test("letter waits for the last glyph and optional narration, pauses audio, then holds for two seconds", async ({ page }) => {
+  const { buildSync } = await import('esbuild');
+  const result = buildSync({ stdin: { contents: `
+    import React, {useEffect,useSyncExternalStore} from 'react';
+    import {createRoot} from 'react-dom/client';
+    import {LetterSequence} from './src/components/surprise-experience';
+    import {SceneClock} from './src/lib/scene-clock';
+    import {surprise} from './src/config/surprise';
+    let root;
+    window.Audio = class {
+      paused=true; ended=false; error=null; onended=null; onerror=null; plays=0;
+      constructor(){window.testVoice=this;}
+      play(){this.paused=false;this.plays++;return Promise.resolve();}
+      pause(){this.paused=true;}
+      removeAttribute(){} load(){}
+    };
+    window.renderLetterSequence = (reduced=false) => {
+      root?.unmount(); const host=document.createElement('div');document.body.replaceChildren(host);
+      surprise.letter.paragraphs=['ทดสอบข้อความภาษาไทย']; surprise.letter.voiceSrc=reduced?null:'/user-voice-test.wav';
+      const clock=new SceneClock(); clock.go('letter');
+      function Harness(){
+        const frame=useSyncExternalStore(clock.subscribe,clock.getSnapshot,clock.getSnapshot);
+        useEffect(()=>{
+          window.letterTimings=[];
+          const off=clock.subscribe(()=>{const scene=clock.getSnapshot().scene;if(window.letterTimings.at(-1)?.scene!==scene)window.letterTimings.push({scene,time:performance.now()});});
+          const stop=clock.start();return()=>{off();stop();};
+        },[]);
+        return <div data-testid="voice-sequence" data-scene={frame.scene} data-elapsed={Math.round(frame.elapsed)}>
+          <LetterSequence clock={clock} frame={frame} reducedMotion={reduced}/>
+          <button onClick={clock.pause}>Toggle pause</button>
+        </div>;
+      }
+      root=createRoot(host);root.render(<Harness/>);
+    };
+  `, resolveDir: process.cwd(), loader:'tsx' }, bundle:true, write:false, platform:'browser', format:'iife', define:{'process.env.NODE_ENV':'"production"'} });
+  await page.goto('/'); await page.addScriptTag({content:result.outputFiles[0].text});
+  await page.evaluate(() => (window as unknown as {renderLetterSequence:()=>void}).renderLetterSequence());
+  const sequence = page.getByTestId('voice-sequence');
+  await expect(page.getByTestId('letter-body')).toHaveAttribute('data-finished','true');
+  await expect(page.locator('.typing-cursor')).toHaveCount(0);
+  await expect(sequence).toHaveAttribute('data-scene','letter');
+  await page.getByRole('button',{name:'Toggle pause'}).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as {testVoice:{paused:boolean}}).testVoice.paused)).toBe(true);
+  const before = await sequence.getAttribute('data-elapsed'); await page.waitForTimeout(400);
+  await expect(sequence).toHaveAttribute('data-elapsed',before!);
+  await page.getByRole('button',{name:'Toggle pause'}).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as {testVoice:{paused:boolean}}).testVoice.paused)).toBe(false);
+  await page.evaluate(() => { Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange')); });
+  await expect.poll(() => page.evaluate(() => (window as unknown as {testVoice:{paused:boolean}}).testVoice.paused)).toBe(true);
+  const hiddenAt = await sequence.getAttribute('data-elapsed');
+  await page.waitForTimeout(300); await expect(sequence).toHaveAttribute('data-elapsed',hiddenAt!);
+  await page.evaluate(() => { Object.defineProperty(document,'hidden',{configurable:true,value:false});document.dispatchEvent(new Event('visibilitychange')); });
+  await expect.poll(() => page.evaluate(() => (window as unknown as {testVoice:{paused:boolean}}).testVoice.paused)).toBe(false);
+  await page.evaluate(() => { const voice=(window as unknown as {testVoice:{ended:boolean;onended:()=>void}}).testVoice;voice.ended=true;voice.onended(); });
+  await expect(sequence).toHaveAttribute('data-scene','book-complete-hold');
+  await expect(sequence).toHaveAttribute('data-scene','monthly-memory');
+  const holdDuration = () => page.evaluate(() => {
+    const events=(window as unknown as {letterTimings:{scene:string;time:number}[]}).letterTimings;
+    return events.find(event=>event.scene==='monthly-memory')!.time-events.find(event=>event.scene==='book-complete-hold')!.time;
+  });
+  expect(await holdDuration()).toBeGreaterThanOrEqual(1980);
+  await page.evaluate(() => (window as unknown as {renderLetterSequence:(reduced:boolean)=>void}).renderLetterSequence(true));
+  await expect(page.getByTestId('letter-body')).toHaveAttribute('data-finished','true');
+  await expect(sequence).toHaveAttribute('data-scene','book-complete-hold');
+  await expect(sequence).toHaveAttribute('data-scene','monthly-memory');
+  expect(await holdDuration()).toBeGreaterThanOrEqual(1980);
+});
+
 test("completion pause/reset cancels progression, failed photos have retry and a working exit", async ({ page }) => {
   let failPhoto = true;
   await page.route("**/memory/month-03-a.webp*", route => failPhoto ? route.fulfill({status:404, body:"missing"}) : route.continue());

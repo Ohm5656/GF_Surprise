@@ -3,10 +3,21 @@ import { enterPuzzle, solve, assertNoOverflow, dragPiece } from "./helpers";
 test.use({ video: "on" });
 
 test("opening, outside pieces, assembled photo, all 16 memories, letter and replay", async ({ page, context }, testInfo) => {
+  test.setTimeout(150_000);
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   page.on("response", response => { if (response.status() >= 400 && new URL(response.url()).origin === "http://127.0.0.1:3100") errors.push(`${response.status()} ${response.url()}`); });
   const name = testInfo.project.name;
+  await page.goto('/');
+  const introButton = page.getByRole('button', {name:'เปิดเซอร์ไพรส์',exact:true});
+  const introBox = await introButton.boundingBox();
+  expect(introBox!.width).toBeGreaterThanOrEqual(220);
+  expect(introBox!.height).toBeGreaterThanOrEqual(56);
+  expect(introBox!.width).toBeLessThan(page.viewportSize()!.width * .9);
+  expect(await page.locator('#intro-heading').evaluate(node => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(38);
+  await page.screenshot({path:`test-results/${name}-intro-v4.png`, animations:'disabled'});
+  await page.mouse.click(5, 5);
+  await expect(page.locator('.experience')).toHaveAttribute('data-scene','intro');
   await enterPuzzle(page, name);
   await assertNoOverflow(page);
   await expect(page.locator(".puzzle-images image")).toHaveCount(0);
@@ -133,6 +144,46 @@ test("opening, outside pieces, assembled photo, all 16 memories, letter and repl
   await expect(page.locator('.memory-finale')).toHaveCSS('animation-name', 'letter-arrive');
   await expect(page.getByTestId("letter-body")).toHaveText("");
   await assertNoOverflow(page);
+  await expect(page.locator('.experience')).toHaveAttribute('data-scene','book-complete-hold');
+  await page.getByRole('button',{name:'หยุดแอนิเมชัน'}).click();
+  const holdElapsed = await page.locator('.experience').getAttribute('data-elapsed');
+  await page.waitForTimeout(700);
+  await expect(page.locator('.experience')).toHaveAttribute('data-elapsed',holdElapsed!);
+  await page.screenshot({path:`test-results/${name}-book-hold.png`});
+  await page.getByRole('button',{name:'เล่นแอนิเมชัน'}).click();
+  await expect(page.locator('.experience')).toHaveAttribute('data-scene','monthly-memory');
+  const afterLetter = await page.evaluate(() => (window as unknown as {sceneHistory:{scene:string;time:number}[]}).sceneHistory);
+  expect(afterLetter.find(item=>item.scene==='monthly-memory')!.time-afterLetter.find(item=>item.scene==='book-complete-hold')!.time).toBeGreaterThanOrEqual(2650);
+  const monthlyIds = new Set<string>();
+  for (let month=1;month<=12;month++) {
+    const group = page.locator(`.monthly-group[data-current="true"][data-month="${month}"]`);
+    await expect(group).toHaveCount(1);
+    await expect.poll(() => group.evaluate(node => Number(getComputedStyle(node).opacity))).toBeGreaterThanOrEqual(.99);
+    const ids = await group.locator('[data-photo-id]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('data-photo-id')!));
+    ids.forEach(id=>monthlyIds.add(id));
+    expect(ids.length).toBe([2,3,4,12].includes(month)?2:1);
+    await expect.poll(() => group.locator('img').evaluateAll(images=>images.every(image=>(image as HTMLImageElement).naturalWidth>0))).toBe(true);
+    if ([1,2,12].includes(month)) await page.screenshot({path:`test-results/${name}-month-${month}.png`});
+    if (month===6) {
+      await page.getByRole('button',{name:'หยุดแอนิเมชัน'}).click();
+      const position = await group.getAttribute('style');
+      await page.waitForTimeout(500);
+      await expect(group).toHaveAttribute('style',position!);
+      await page.getByRole('button',{name:'เล่นแอนิเมชัน'}).click();
+    }
+  }
+  expect(monthlyIds.size).toBe(16);
+  await expect(page.locator('.experience')).toHaveAttribute('data-scene','finale-darken');
+  await expect(page.locator('.finale-heart-art')).toHaveCount(0);
+  await page.screenshot({path:`test-results/${name}-darken.png`});
+  await expect(page.locator('.experience')).toHaveAttribute('data-scene','finale-heart');
+  await expect(page.locator('.experience')).toHaveAttribute('data-scene','finale-hold');
+  await expect(page.getByRole('heading',{name:'ขอบคุณที่อยู่ด้วยกันนะ',exact:true})).toBeVisible();
+  await expect(page.locator('.finale-heart-art')).toHaveAttribute('data-draw-progress','1.000');
+  await expect(page.locator('.romance-darkness')).toHaveCSS('background-color','rgb(8, 9, 22)');
+  await page.waitForTimeout(1200);
+  await expect(page.locator('.experience')).toHaveAttribute('data-scene','finale-hold');
+  await page.screenshot({path:`test-results/${name}-finale.png`});
   await page.getByRole("button", { name: "ดูเซอร์ไพรส์อีกครั้ง" }).click();
   await expect(page.locator(".experience")).toHaveAttribute("data-scene", "intro");
   await expect(page.locator(".fireworks canvas")).toHaveAttribute("data-phase", "waiting");

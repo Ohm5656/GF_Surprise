@@ -1,0 +1,236 @@
+{
+  "version": 4,
+  "unit": "milliseconds",
+  "entry": {
+    "trigger": "book typing complete AND voice narration ended if a voice track is present; otherwise book typing complete",
+    "holdAfterCompletionMs": 2000,
+    "transitionToMonthOneMs": 850,
+    "note": "Do not start the 2-second hold at the start of typing or when the book opens. Audio is a later user-supplied file; do not invent voice content."
+  },
+  "monthlyMontage": {
+    "count": 12,
+    "photoCount": 16,
+    "autoPlay": true,
+    "monthOrder": "1..12; keep a/b variants in their month",
+    "monthLabels": "preserve labels already present in the site or asset mapping; do not repeat them",
+    "background": "night sky, restrained rose petals and glints",
+    "petalSprite": "assets/rose-petal-sprite.png",
+    "maxPetals": {
+      "desktop": 10,
+      "mobile": 5
+    },
+    "imageAccess": "all photos can be opened or revisited after the automatic run if project already supports it; do not block progression on a tap",
+    "months": [
+      {
+        "month": 1,
+        "photoIds": [
+          "memory-01"
+        ],
+        "sources": [
+          "/memory/month-01-a.webp"
+        ],
+        "dwellMs": 2200,
+        "entranceMs": 650,
+        "transitionMs": 620,
+        "transitionStyle": "page-lift",
+        "label": "retain existing month label; do not duplicate if already visible",
+        "layout": "one large readable Polaroid"
+      },
+      {
+        "month": 2,
+        "photoIds": [
+          "memory-02",
+          "memory-03"
+        ],
+        "sources": [
+          "/memory/month-02-a.webp",
+          "/memory/month-02-b.webp"
+        ],
+        "dwellMs": 2600,
+        "entranceMs": 650,
+        "transitionMs": 620,
+        "transitionStyle": "satin-slide",
+        "label": "retain existing month label; do not duplicate if already visible",
+        "layout": "paired cards with alternating depth"
+      },
+      {
+        "month": 3,
+        "photoIds": [
+          "memory-04",
+          "memory-05"
+        ],
+        "sources": [
+          "/memory/month-03-a.webp",
+          "/memory/month-03-b.webp"
+        ],
+        "dwellMs": 2600,
+        "entranceMs": 650,
+        "transitionMs": 620,
+        "transitionStyle": "rose-whirl",
+        "label": "retain existing month label; do not duplicate if already visible",
+        "layout": "paired cards with alternating depth"
+      },
+      {
+        "month": 4,
+        "photoIds": [
+          "memory-06",
+          "memory-07"
+        ],
+        "sources": [
+          "/memory/month-04-a.webp",
+          "/memory/month-04-b.webp"
+        ],
+        "dwellMs": 2600,
+        "entranceMs": 650,
+        "transitionMs": 620,
+        "transitionStyle": "focus-pull",
+        "label": "retain existing month label; do not duplicate if already visible",
+        "layout": "paired cards with alternating depth"
+      },
+      {
+        "month": 5,
+        "photoIds": [
+          "memory-08"
+        ],
+        "sources": [
+          "/memory/month-05-a.webp"
+        ],
+        "dwellMs": 2200,
+        "entranceMs": 650,
+        "transitionMs": 620,
+        "transitionStyle": "diagonal-sweep",
+        "label": "retain existing month label; do not duplicate if already visible",
+        "layout": "one large readable Polaroid"
+      },
+      {
+        "month": 6,
+        "photoIds": [
+          "memory-09"
+        ],
+        "sources": [
+          "/memory/month-06-a.webp"
+        ],
+        "dwellMs": 2200,
+        "entranceMs": 650,
+        "transitionMs": 620,
+        "transitionStyle": "soft-orbit",
+        "label": "retain existing month label; do not duplicate if already visible",
+        "layout": "one large readable Polaroid"
+      },
+      {
+        "month": 7,
+        "photoIds": [
+          "memory-10"
+        ],
+        "sources": [
+          "/memory/month-07-a.webp"
+        ],
+        "dwellMs": 2200,
+        "entranceMs": 650,
+        "transitionMs": 620,
+        "transitionStyle": "light-leak",
+        "label": "retain existing month label; do not duplicate if already visible",
+        "layout": "one large readable Polaroid"
+      },
+      {
+        "month": 8,
+        "photoIds": [
+          "memory-11"
+        ],
+        "sources": [
+          "/memory/month-08-a.webp"
+        ],
+        "dwellMs": 2200,
+        "entranceMs": 650,
+        "transitionMs": 620,
+        "transitionStyle": "page-lift",
+        "label": "retain existing month label; do not duplicate if already visible",
+        "layout": "one large readable Polaroid"
+      },
+      {
+        "month": 9,
+        "photoIds": [
+          "memory-12"
+        ],
+        "sources": [
+          "/memory/month-09-a.webp"
+        ],
+        "dwellMs": 2200,
+        "entranceMs": 650,
+        "transitionMs": 620,
+        "transitionStyle": "rose-whirl",
+        "label": "retain existing month label; do not duplicate if already visible",
+        "layout": "one large readable Polaroid"
+      },
+      {
+        "month": 10,
+        "photoIds": [
+          "memory-13"
+        ],
+        "sources": [
+          "/memory/month-10-a.webp"
+        ],
+        "dwellMs": 2200,
+        "entranceMs": 650,
+        "transitionMs": 620,
+        "transitionStyle": "focus-pull",
+        "label": "retain existing month label; do not duplicate if already visible",
+        "layout": "one large readable Polaroid"
+      },
+      {
+        "month": 11,
+        "photoIds": [
+          "memory-14"
+        ],
+        "sources": [
+          "/memory/month-11-a.webp"
+        ],
+        "dwellMs": 2200,
+        "entranceMs": 650,
+        "transitionMs": 620,
+        "transitionStyle": "satin-slide",
+        "label": "retain existing month label; do not duplicate if already visible",
+        "layout": "one large readable Polaroid"
+      },
+      {
+        "month": 12,
+        "photoIds": [
+          "memory-15",
+          "memory-16"
+        ],
+        "sources": [
+          "/memory/month-12-a.webp",
+          "/memory/month-12-b.webp"
+        ],
+        "dwellMs": 2600,
+        "entranceMs": 650,
+        "transitionMs": 620,
+        "transitionStyle": "soft-orbit",
+        "label": "retain existing month label; do not duplicate if already visible",
+        "layout": "paired cards with alternating depth"
+      }
+    ]
+  },
+  "ending": {
+    "after": "month 12 photo(s) fully shown",
+    "darkenMs": 1400,
+    "backgroundAtEnd": "#080916",
+    "heartDrawMs": 1800,
+    "textStartAfterHeartMs": 450,
+    "textRevealMs": 1100,
+    "text": "ขอบคุณที่อยู่ด้วยกันนะ",
+    "heartAsset": "assets/heart-draw.svg",
+    "hold": "indefinite; optional replay button",
+    "note": "Fade after all sixteen real photos have been displayed; do not cut month 12 short."
+  },
+  "intro": {
+    "title": "เซอร์ไพรส์ปีใหม่",
+    "cta": "เปิดเซอร์ไพรส์",
+    "headingFont": "Noto Serif Thai",
+    "controlFont": "Noto Sans Thai",
+    "headingSizeCss": "clamp(38px, 5vw, 72px)",
+    "ctaMinHeightPx": 56,
+    "ctaMinWidthPx": 220,
+    "note": "Keep original skyline and moon. Make heading and actual CTA hit area prominent, accessible, and responsive. Do not stretch invisible button hit area across the viewport."
+  }
+}

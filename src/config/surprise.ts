@@ -9,7 +9,7 @@ export const surprise = {
   puzzle: { title: "มีรูปซ่อนอยู่ในนี้", instruction: "ลากชิ้นภาพเข้าช่อง หรือเลือกชิ้นภาพแล้วแตะช่องที่ตรงกัน", completed: "ภาพสมบูรณ์แล้ว" },
   collage: { showMonths: false, button: "เปิดจดหมาย" },
   photo: { src: "/reference-assets/couple-photo.webp", alt: "รูปคู่ต้นฉบับจากชุด Asset", caption: "" },
-  letter: { title: "จดหมายปีใหม่", recipient: "", paragraphs: [] as string[], signature: "" },
+  letter: { title: "จดหมายปีใหม่", recipient: "", paragraphs: [] as string[], signature: "", voiceSrc: null as string | null, voiceStartOffsetMs: 0 },
   // ข้อความหนึ่งย่อหน้าต่อหนึ่งรายการใน letter.paragraphs; รูปอื่นใส่ใน public/photos/
   extraPhotos: [] as { src: string; alt: string; caption: string }[],
   timing: {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { surprise } from "@/config/surprise";
 import { assetUrl } from "@/lib/assets";
 import { Fireworks } from "./fireworks";
@@ -8,6 +8,9 @@ import { Puzzle } from "./puzzle";
 import { MemoryCollage } from "./memory-collage";
 import { SceneClock, durations } from "@/lib/scene-clock";
 import memories from "@/config/memory-manifest.json";
+import { RomanceFinale } from "./romance-finale";
+import { useLetterVoice } from "@/lib/use-letter-voice";
+import type { ClockFrame } from "@/lib/scene-clock";
 
 const motionQuery = "(prefers-reduced-motion: reduce)";
 const subscribeMotion = (callback: () => void) => {
@@ -26,7 +29,7 @@ function Celebration({ onNext, ready }: { onNext: () => void; ready: boolean }) 
   </section>;
 }
 
-export function TypedLetter({ reducedMotion, text, paused = false, elapsed }: { reducedMotion: boolean; text: string; paused?: boolean; elapsed?: number }) {
+export function TypedLetter({ reducedMotion, text, paused = false, elapsed, onComplete }: { reducedMotion: boolean; text: string; paused?: boolean; elapsed?: number; onComplete?: () => void }) {
   const graphemes = useMemo(() => typeof Intl.Segmenter === "function"
     ? Array.from(new Intl.Segmenter("th", { granularity: "grapheme" }).segment(text), (part) => part.segment)
     : Array.from(text), [text]);
@@ -34,6 +37,7 @@ export function TypedLetter({ reducedMotion, text, paused = false, elapsed }: { 
   const [showAll, setShowAll] = useState(false);
   const count = elapsed === undefined ? visible : Math.max(0, Math.floor((elapsed - surprise.timing.letterStartMs) / surprise.timing.typingGraphemeMs));
   const finished = reducedMotion || showAll || count >= graphemes.length;
+  useEffect(() => { if (finished) onComplete?.(); }, [finished, onComplete]);
 
   useEffect(() => {
     if (elapsed !== undefined || finished || paused || graphemes.length === 0) return;
@@ -56,7 +60,7 @@ export function TypedLetter({ reducedMotion, text, paused = false, elapsed }: { 
   </>;
 }
 
-function MemoryFinale({ opened, reducedMotion, paused, elapsed, onOpen, onReplay }: { opened: boolean; reducedMotion: boolean; paused: boolean; elapsed: number; onOpen: () => void; onReplay: () => void }) {
+function MemoryFinale({ opened, reducedMotion, paused, elapsed, onOpen, onReplay, onTypingComplete }: { opened: boolean; reducedMotion: boolean; paused: boolean; elapsed: number; onOpen: () => void; onReplay: () => void; onTypingComplete: () => void }) {
   useEffect(() => {
     if (opened || surprise.timing.photoToLetterMs <= 0) return;
     const timer = setTimeout(onOpen, surprise.timing.photoToLetterMs);
@@ -74,7 +78,7 @@ function MemoryFinale({ opened, reducedMotion, paused, elapsed, onOpen, onReplay
       <div className="letter-content">
         <h1 id="letter-heading"><span aria-hidden="true">✧ · </span>{surprise.letter.title}<span aria-hidden="true"> · ♡</span></h1>
         {surprise.letter.recipient && <p className="letter-recipient">{surprise.letter.recipient}</p>}
-        {opened && <TypedLetter text={surprise.letter.paragraphs.join("\n\n")} reducedMotion={reducedMotion} paused={paused} elapsed={elapsed} />}
+        {opened && <TypedLetter text={surprise.letter.paragraphs.join("\n\n")} reducedMotion={reducedMotion} paused={paused} elapsed={elapsed} onComplete={onTypingComplete} />}
       </div>
     </article>
     {!opened && <button className="text-button photo-next" type="button" onClick={onOpen}>เปิดจดหมาย</button>}
@@ -83,6 +87,19 @@ function MemoryFinale({ opened, reducedMotion, paused, elapsed, onOpen, onReplay
       <button type="button" className="text-button replay-button" onClick={onReplay}>ดูเซอร์ไพรส์อีกครั้ง</button>
     </div>}
   </section>;
+}
+
+export function LetterSequence({ clock, frame, reducedMotion }: { clock: SceneClock; frame: ClockFrame; reducedMotion: boolean }) {
+  const [typingDone, setTypingDone] = useState(false);
+  const onTypingComplete = useCallback(() => setTypingDone(true), []);
+  const voice = useLetterVoice(clock, surprise.letter.voiceSrc, surprise.letter.voiceStartOffsetMs);
+  useEffect(() => {
+    if (frame.scene === "letter" && frame.elapsed >= 850 && typingDone && voice.ended && !frame.paused) clock.go("book-complete-hold");
+  }, [clock, frame, typingDone, voice.ended]);
+  return <>
+    <MemoryFinale opened reducedMotion={reducedMotion} paused={frame.paused} elapsed={frame.scene === "book-complete-hold" ? Number.MAX_SAFE_INTEGER : frame.elapsed} onOpen={() => clock.go("letter")} onReplay={clock.reset} onTypingComplete={onTypingComplete} />
+    {(voice.error || voice.blocked) && <div className="voice-controls" role="status"><p>{voice.error ? "โหลดเสียงไม่สำเร็จ" : "แตะเพื่อเล่นเสียง"}</p><button className="text-button" onClick={voice.retry}>เล่นเสียงอีกครั้ง</button><button className="text-button" onClick={voice.skip}>อ่านต่อโดยไม่ใช้เสียง</button></div>}
+  </>;
 }
 
 export function SurpriseExperience() {
@@ -110,7 +127,7 @@ export function SurpriseExperience() {
     return () => { live = false; clearTimeout(timeout); images.forEach(image => { image.onload = null; image.onerror = null; }); };
   }, [clock]);
   useEffect(() => {
-    if (["intro", "greeting", "puzzle", "memory-entrance", "memory-cta", "letter"].includes(scene)) {
+    if (["intro", "greeting", "puzzle", "memory-entrance", "memory-cta", "letter", "monthly-memory", "finale-hold"].includes(scene)) {
       mainRef.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: "instant" });
     }
   }, [scene]);
@@ -122,14 +139,16 @@ export function SurpriseExperience() {
     <main ref={mainRef} tabIndex={-1} className="main-stage">
       {scene === "intro" && <section className="intro-scene text-center scene-enter" aria-labelledby="intro-heading">
         <h1 id="intro-heading">{surprise.intro.title}</h1>
+        <div className="intro-gold-line" aria-hidden="true"><span>✧</span></div>
         {surprise.intro.personalNote && <p className="intro-note">{surprise.intro.personalNote}</p>}
-        <button className="intro-button" onClick={() => clock.go("spark")}><span>{surprise.intro.button}</span></button>
+        <button className="intro-button" onClick={() => clock.go("spark")}><span aria-hidden="true">✧</span><span>{surprise.intro.button}</span></button>
       </section>}
       {(scene === "spark" || scene === "fireworks") && <p className="sr-only" role="status">ประกายดาวและพลุปีใหม่</p>}
       {scene === "greeting" && <Celebration ready={elapsed >= durations.greeting} onNext={() => clock.go("puzzle")} />}
       {(scene === "puzzle" || complete) && <Puzzle completeElapsed={complete ? elapsed : null} onRestart={() => clock.go("puzzle")} onComplete={() => clock.go("puzzle-complete")} />}
       {memory && <MemoryCollage frame={frame} reducedMotion={reducedMotion} failedAssets={failedAssets} loading={loading} onNext={() => clock.go("letter-transition")} />}
-      {scene === "letter" && <MemoryFinale opened reducedMotion={reducedMotion} paused={paused} elapsed={elapsed} onOpen={() => clock.go("letter")} onReplay={clock.reset} />}
+      {(scene === "letter" || scene === "book-complete-hold") && <LetterSequence clock={clock} frame={frame} reducedMotion={reducedMotion} />}
+      {(scene === "monthly-memory" || scene.startsWith("finale-")) && <RomanceFinale frame={frame} reducedMotion={reducedMotion} onReplay={clock.reset} />}
     </main>
     {scene !== "intro" && <button className="motion-button" aria-label={paused ? "เล่นแอนิเมชัน" : "หยุดแอนิเมชัน"} aria-pressed={!paused} onClick={clock.pause}>{paused ? "▷" : "Ⅱ"}</button>}
   </div>;

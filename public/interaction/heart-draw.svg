@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 900" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">ลายเส้นหัวใจ</title>
+  <desc id="desc">ลายเส้นหัวใจสีชมพูทองสำหรับแอนิเมชันวาดเส้นในฉากปิดท้าย</desc>
+  <defs>
+    <linearGradient id="heart-ink" x1="149" y1="180" x2="851" y2="785" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EBA5B8"/>
+      <stop offset=".49" stop-color="#FFE3C5"/>
+      <stop offset="1" stop-color="#D78DA8"/>
+    </linearGradient>
+    <filter id="soft-glow" x="0" y="0" width="1000" height="900" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="11"/>
+    </filter>
+  </defs>
+  <path id="heart-glow" d="M500 785C440 730 152 510 149 314C148 180 280 118 392 187C448 220 480 267 500 307C520 267 552 220 608 187C720 118 852 180 851 314C848 510 560 730 500 785Z" stroke="#F8B6C7" stroke-opacity=".37" stroke-width="23" stroke-linecap="round" stroke-linejoin="round" filter="url(#soft-glow)" pathLength="1000"/>
+  <path id="heart-line" d="M500 785C440 730 152 510 149 314C148 180 280 118 392 187C448 220 480 267 500 307C520 267 552 220 608 187C720 118 852 180 851 314C848 510 560 730 500 785Z" stroke="url(#heart-ink)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" pathLength="1000"/>
+</svg>

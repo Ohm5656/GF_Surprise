@@ -1,0 +1,87 @@
+"use client";
+
+import { useState, type CSSProperties } from "react";
+import config from "@/config/motion/letter-memory-finale.json";
+import manifest from "@/config/memory-manifest.json";
+import { surprise } from "@/config/surprise";
+import { type ClockFrame } from "@/lib/scene-clock";
+
+const clamp = (n: number) => Math.min(1, Math.max(0, n));
+const heartPath = "M500 785C440 730 152 510 149 314C148 180 280 118 392 187C448 220 480 267 500 307C520 267 552 220 608 187C720 118 852 180 851 314C848 510 560 730 500 785Z";
+const monthLength = (month: typeof config.monthlyMontage.months[number]) => month.entranceMs + month.dwellMs + month.transitionMs;
+
+export function RomanceFinale({ frame, reducedMotion, onReplay }: { frame: ClockFrame; reducedMotion: boolean; onReplay: () => void }) {
+  const [errors, setErrors] = useState<string[]>([]);
+  const { scene, elapsed, total } = frame;
+  const monthly = scene === "monthly-memory", darkening = scene === "finale-darken";
+  let index = 0, local = Math.max(0, elapsed - config.entry.transitionToMonthOneMs);
+  if (monthly) {
+    while (index < 11 && local >= monthLength(config.monthlyMontage.months[index])) local -= monthLength(config.monthlyMontage.months[index++]);
+  } else { index = 11; local = config.monthlyMontage.months[11].entranceMs; }
+  const month = config.monthlyMontage.months[index];
+  const dark = darkening ? clamp(elapsed / config.ending.darkenMs) : monthly ? 0 : 1;
+  const heart = scene === "finale-heart" ? clamp(elapsed / config.ending.heartDrawMs) : scene === "finale-hold" ? 1 : 0;
+  const text = scene === "finale-heart" ? clamp((elapsed - config.ending.textStartAfterHeartMs) / config.ending.textRevealMs) : scene === "finale-hold" ? 1 : 0;
+  const bookProgress = clamp(elapsed / config.entry.transitionToMonthOneMs);
+
+  function renderMonth(which: number, previous = false) {
+    const item = config.monthlyMontage.months[which];
+    const p = previous ? 1 : monthly && index === 0 ? clamp(elapsed / (config.entry.transitionToMonthOneMs + item.entranceMs)) : clamp(local / item.entranceMs);
+    const ease = 1 - (1 - p) ** 3, remaining = 1 - ease;
+    const exit = previous ? clamp(local / item.transitionMs) : 0;
+    let x = 0, y = 70 * remaining, rotation = -5 * remaining;
+    switch (item.transitionStyle) {
+      case "satin-slide": x = 150 * remaining; y = 15 * remaining; rotation = 5 * remaining; break;
+      case "rose-whirl": x = Math.sin(p * Math.PI) * 45; y = 35 * remaining; rotation = -18 * remaining; break;
+      case "focus-pull": y = 0; rotation = 0; break;
+      case "diagonal-sweep": x = -110 * remaining; y = 80 * remaining; rotation = -9 * remaining; break;
+      case "soft-orbit": x = Math.cos(p * Math.PI) * 65 * remaining; y = Math.sin(p * Math.PI) * 45 * remaining; rotation = 7 * remaining; break;
+      case "light-leak": x = -45 * remaining; y = 0; rotation = 3 * remaining; break;
+    }
+    const scale = previous ? 1 - exit * .1 : .86 + ease * .14;
+    return <div key={item.month} className={`monthly-group ${previous ? "is-previous" : ""}`} data-month={item.month} data-current={!previous} data-transition={item.transitionStyle}
+      aria-hidden={previous} style={{ opacity: previous ? 1 - exit : p, zIndex: previous ? 2 : 3, transform: reducedMotion ? "none" : `translate(${x}px, ${y - exit * 20}px) rotate(${rotation}deg) scale(${scale})`, filter: reducedMotion ? "none" : `blur(${item.transitionStyle === "focus-pull" ? remaining * 10 : exit * 3}px)` }}>
+      <div className={`monthly-cards ${item.sources.length > 1 ? "is-pair" : ""}`}>
+        {item.photoIds.map((id, photoIndex) => {
+          const photo = manifest.cards.find(card => card.id === id)!;
+          const wave = reducedMotion ? 0 : Math.sin(total / 1500 + photoIndex * 2) * 3;
+          return <figure className="monthly-card" key={id} data-photo-id={id} style={{ transform: `translateY(${wave}px) rotate(${item.sources.length > 1 ? photoIndex === 0 ? -4 : 4 : -2}deg)` }}>
+            <img src={photo.src} alt={`ภาพความทรงจำเดือน ${item.month}${item.sources.length > 1 ? ` รูปที่ ${photoIndex + 1}` : ""}`} style={{ objectPosition: photo.focalPoint }} draggable={false}
+              onError={() => setErrors(current => current.includes(id) ? current : [...current, id])} />
+            {errors.includes(id) && <span className="monthly-image-error">โหลดภาพไม่สำเร็จ</span>}
+            {photo.caption && <figcaption>{photo.caption}</figcaption>}
+          </figure>;
+        })}
+      </div>
+      {surprise.collage.showMonths && <p className="monthly-label">{item.month}</p>}
+    </div>;
+  }
+
+  return <section className="romance-scene" aria-label={monthly ? `ความทรงจำเดือน ${month.month}` : "ขอบคุณที่อยู่ด้วยกันนะ"} data-month={month.month}>
+    {(monthly || darkening) && <>
+      <div className="rose-petals" aria-hidden="true" style={{ opacity: 1 - dark }}>
+        {Array.from({ length: config.monthlyMontage.maxPetals.desktop }, (_, i) => {
+          const fall = reducedMotion ? .1 + i * .08 : (total / (6500 + i * 430) + i * .137) % 1;
+          return <span key={i} className="rose-petal" style={{ left: `${8 + i * 9 + Math.sin(total / 1600 + i) * (reducedMotion ? 0 : 7)}%`, top: `${fall * 120 - 10}%`, opacity: .35 + i % 4 * .1, width: 18 + i % 4 * 7, height: 18 + i % 4 * 7,
+            backgroundPosition: `${i % 2 * 100}% ${Math.floor(i / 2) % 2 * 100}%`, transform: `rotate(${reducedMotion ? i * 38 : total / 30 + i * 48}deg) rotateY(${reducedMotion ? 0 : Math.sin(total / 850 + i) * 65}deg)`, filter: `blur(${i % 3 === 0 ? 1 : 0}px)` } as CSSProperties} />;
+        })}
+      </div>
+      <div className="monthly-stage" style={{ opacity: 1 - dark, transform: `scale(${1 - dark * .08})` }}>
+        {monthly && index > 0 && local < month.transitionMs && renderMonth(index - 1, true)}
+        {renderMonth(index)}
+        <div className="monthly-glint" aria-hidden="true" style={{ opacity: reducedMotion ? 0 : Math.max(0, 1 - local / 850) * .65 }}>✧</div>
+      </div>
+      {monthly && index === 0 && bookProgress < 1 && <div className="book-to-photo" aria-hidden="true" style={{ opacity: 1 - bookProgress, transform: `perspective(900px) rotateY(${-80 * bookProgress}deg) scale(${1 - bookProgress * .25})` }} />}
+    </>}
+    <div className="romance-darkness" aria-hidden="true" style={{ opacity: dark, background: darkening ? `radial-gradient(ellipse, rgba(8,9,22,${dark}) 0%, #080916 85%)` : config.ending.backgroundAtEnd }} />
+    {(scene === "finale-heart" || scene === "finale-hold") && <div className="heart-finale">
+      <svg className="finale-heart-art" viewBox="0 0 1000 900" fill="none" aria-label="ลายเส้นหัวใจ" role="img" data-draw-progress={heart.toFixed(3)}>
+        <defs><linearGradient id="romance-heart-ink" x1="149" y1="180" x2="851" y2="785" gradientUnits="userSpaceOnUse"><stop stopColor="#EBA5B8" /><stop offset=".49" stopColor="#FFE3C5" /><stop offset="1" stopColor="#D78DA8" /></linearGradient><filter id="romance-heart-glow"><feGaussianBlur stdDeviation="11" /></filter></defs>
+        <path d={heartPath} pathLength="1000" stroke="#F8B6C7" strokeOpacity=".37" strokeWidth="23" strokeLinecap="round" strokeLinejoin="round" filter="url(#romance-heart-glow)" strokeDasharray="1000" strokeDashoffset={1000 * (1 - (reducedMotion ? 1 : heart))} />
+        <path d={heartPath} pathLength="1000" stroke="url(#romance-heart-ink)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1000" strokeDashoffset={1000 * (1 - (reducedMotion ? 1 : heart))} />
+      </svg>
+      <h1 className="heart-message" style={{ opacity: text, transform: `translateY(${(1 - text) * 12}px)`, filter: `blur(${reducedMotion ? 0 : (1 - text) * 6}px)` }}>{config.ending.text}</h1>
+      {scene === "finale-hold" && <button className="text-button romance-replay" onClick={onReplay}>ดูเซอร์ไพรส์อีกครั้ง</button>}
+    </div>}
+  </section>;
+}

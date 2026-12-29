@@ -1,6 +1,8 @@
 import timeline from "@/config/motion/scene-timeline.json";
+import romance from "@/config/motion/letter-memory-finale.json";
 
-export type Scene = "intro" | "spark" | "fireworks" | "greeting" | "puzzle" | "puzzle-complete" | "memory-entrance" | "memory-float" | "memory-rail" | "memory-cta" | "letter-transition" | "letter";
+export type Scene = "intro" | "spark" | "fireworks" | "greeting" | "puzzle" | "puzzle-complete" | "memory-entrance" | "memory-float" | "memory-rail" | "memory-cta" | "letter-transition" | "letter" | "book-complete-hold" | "monthly-memory" | "finale-darken" | "finale-heart" | "finale-hold";
+export const monthlyDuration = romance.entry.transitionToMonthOneMs + romance.monthlyMontage.months.reduce((total, month) => total + month.entranceMs + month.dwellMs + month.transitionMs, 0);
 export type ClockFrame = { scene: Scene; elapsed: number; total: number; delta: number; paused: boolean };
 const state = (id: string) => timeline.states.find(s => s.id === id)!;
 export const durations = {
@@ -14,6 +16,10 @@ const automatic: Partial<Record<Scene, [number, Scene]>> = {
   "puzzle-complete": [durations.success + durations.hold, "memory-entrance"],
   "memory-entrance": [durations.entrance, "memory-float"], "memory-float": [durations.float, "memory-rail"],
   "memory-rail": [durations.morph + durations.slide, "memory-cta"], "letter-transition": [durations.letter, "letter"],
+  "book-complete-hold": [romance.entry.holdAfterCompletionMs, "monthly-memory"],
+  "monthly-memory": [monthlyDuration, "finale-darken"],
+  "finale-darken": [romance.ending.darkenMs, "finale-heart"],
+  "finale-heart": [Math.max(romance.ending.heartDrawMs, romance.ending.textStartAfterHeartMs + romance.ending.textRevealMs), "finale-hold"],
 };
 
 /** The sole animation frame and progression clock, shared by Canvas and photos. */
