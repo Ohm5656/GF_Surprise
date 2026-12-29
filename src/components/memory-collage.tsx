@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import manifest from "@/config/memory-manifest.json";
 import paths from "@/config/motion/collage-paths.json";
 import { surprise } from "@/config/surprise";
@@ -15,6 +15,9 @@ export function MemoryCollage({ frame, reducedMotion, failedAssets, loading, onN
   const [errors, setErrors] = useState<string[]>(failedAssets);
   const [geometry, setGeometry] = useState({ width: 1000, height: 650, distance: 3000, cardWidth: 200 });
   const viewport = useRef<HTMLDivElement>(null), metric = useRef<HTMLDivElement>(null), dialogRef = useRef<HTMLDialogElement>(null);
+  const [transitionOffset, setTransitionOffset] = useState(0);
+  const wasBrowsing = useRef(false), suppressClick = useRef(false);
+  const mouseDrag = useRef<{ x: number; scroll: number } | null>(null);
   useEffect(() => {
     const measure = () => {
       if (!viewport.current || !metric.current) return;
@@ -27,15 +30,48 @@ export function MemoryCollage({ frame, reducedMotion, failedAssets, loading, onN
   const rail = scene === "memory-rail" || scene === "memory-cta" || scene === "letter-transition";
   const morph = rail ? scene === "memory-rail" ? clamp(elapsed / durations.morph) : 1 : 0;
   const progress = scene === "memory-rail" ? clamp((elapsed - durations.morph) / durations.slide) : scene === "memory-cta" || scene === "letter-transition" ? 1 : 0;
-  const travel = progress * geometry.distance;
+  const cta = scene === "memory-cta";
+  const travel = cta ? 0 : scene === "letter-transition" ? transitionOffset : progress * geometry.distance;
   const turn = scene === "letter-transition" ? clamp(elapsed / durations.letter) : 0;
   const card = manifest.cards[active];
   function navigate(offset: number) { setActive(index => (index + offset + 16) % 16); }
-  const cta = scene === "memory-cta";
+  useLayoutEffect(() => {
+    const node = viewport.current;
+    if (!node) return;
+    if (cta && !wasBrowsing.current) node.scrollLeft = geometry.distance;
+    else if (!cta && wasBrowsing.current) node.scrollLeft = 0;
+    wasBrowsing.current = cta;
+  }, [cta, geometry.distance]);
 
   return <section className={`memory-motion ${rail ? "is-rail" : ""}`} aria-label="ภาพความทรงจำ 16 ภาพ" data-slide-progress={progress.toFixed(3)}>
     <header className="rail-heading" style={{ opacity: rail ? morph : 0 }}><h1 className="new-year-title">{surprise.newYearTitle}</h1><p className="rail-year">{surprise.year}</p></header>
-    <div ref={viewport} className="motion-viewport">
+    <div ref={viewport} className={`motion-viewport ${cta ? "is-browsable" : ""}`} role="region" aria-label="เลื่อนดูภาพความทรงจำ" tabIndex={cta ? 0 : -1}
+      onPointerDown={event => {
+        suppressClick.current = false;
+        if (!cta || event.pointerType !== "mouse" || event.button !== 0) return;
+        mouseDrag.current = { x: event.clientX, scroll: event.currentTarget.scrollLeft };
+      }}
+      onPointerMove={event => {
+        const drag = mouseDrag.current;
+        if (!drag || !cta) return;
+        if (Math.abs(event.clientX - drag.x) > 5) {
+          suppressClick.current = true;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          event.currentTarget.scrollLeft = drag.scroll + drag.x - event.clientX;
+        }
+      }}
+      onPointerUp={() => { mouseDrag.current = null; }} onPointerCancel={() => { mouseDrag.current = null; }} onLostPointerCapture={() => { mouseDrag.current = null; }}
+      onClickCapture={event => { if (suppressClick.current) { event.preventDefault(); event.stopPropagation(); } }}
+      onKeyDown={event => {
+        if (!cta || event.target !== event.currentTarget) return;
+        const node = event.currentTarget;
+        if (event.key === "Home") node.scrollLeft = 0;
+        else if (event.key === "End") node.scrollLeft = node.scrollWidth;
+        else if (event.key === "ArrowLeft") node.scrollLeft -= geometry.cardWidth + 18;
+        else if (event.key === "ArrowRight") node.scrollLeft += geometry.cardWidth + 18;
+        else return;
+        event.preventDefault();
+      }}>
       <div ref={metric} className="rail-metric" aria-hidden="true">{manifest.cards.map(photo => <span key={photo.id} />)}</div>
       {manifest.cards.map((photo, index) => {
         const path = paths.cards[index], small = geometry.width < 601;
@@ -69,7 +105,8 @@ export function MemoryCollage({ frame, reducedMotion, failedAssets, loading, onN
     </div>
     <footer className="rail-footer" style={{ opacity: rail ? (scene === "memory-rail" ? morph : 1) : 0 }}>
       <p className="anniversary-title">{surprise.anniversaryTitle}</p>
-      {cta && <button className="primary-button memory-continue" onClick={onNext}>กดเพื่อไปต่อ</button>}
+      {cta && <p className="rail-browse-hint">ปัดซ้าย–ขวาเพื่อดูรูปได้เลย</p>}
+      {cta && <button className="primary-button memory-continue" onClick={() => { setTransitionOffset(viewport.current?.scrollLeft ?? geometry.distance); onNext(); }}>กดเพื่อไปต่อ</button>}
       {cta && errors.length > 0 && <div role="status"><p>มีภาพโหลดไม่สำเร็จ {errors.length} ใบ สามารถไปต่อได้</p><button className="text-button" onClick={() => viewport.current?.querySelectorAll("img").forEach(img => { if (errors.some(src => img.src.endsWith(src))) img.src = `${img.src.split("?")[0]}?retry=${Date.now()}`; })}>ลองโหลดรูปอีกครั้ง</button></div>}
     </footer>
     {scene === "letter-transition" && <div className="paper-portal" aria-label="กำลังเปิดจดหมาย" style={{ opacity: Math.sin(turn * Math.PI / 2) }}><div style={{ transform: `perspective(900px) rotateY(${-165 * turn}deg) scale(${1 + turn * .4})` }} /></div>}

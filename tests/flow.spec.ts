@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { enterPuzzle, solve, assertNoOverflow, dragPiece } from "./helpers";
 test.use({ video: "on" });
 
-test("opening, outside pieces, assembled photo, all 16 memories, letter and replay", async ({ page }, testInfo) => {
+test("opening, outside pieces, assembled photo, all 16 memories, letter and replay", async ({ page, context }, testInfo) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   page.on("response", response => { if (response.status() >= 400 && new URL(response.url()).origin === "http://127.0.0.1:3100") errors.push(`${response.status()} ${response.url()}`); });
@@ -84,20 +84,41 @@ test("opening, outside pieces, assembled photo, all 16 memories, letter and repl
   await expect(page.getByRole('button', {name:'กดเพื่อไปต่อ'})).toHaveCount(0);
   await page.screenshot({ path: `test-results/${name}-rail.png` });
   await page.getByRole('button', {name:'เล่นแอนิเมชัน'}).click();
-  await expect(page.getByRole('button', {name:'กดเพื่อไปต่อ'})).toBeVisible();
+  await expect(page.getByRole('button', {name:'กดเพื่อไปต่อ'})).toBeVisible({timeout:15000});
   await expect(page.locator('.experience')).toHaveAttribute('data-scene', 'memory-cta');
   const timings = await page.evaluate(() => (window as unknown as { sceneHistory: {scene:string;time:number}[] }).sceneHistory);
   const at = (scene:string) => timings.find(t=>t.scene===scene)!.time;
   expect(at('memory-entrance')-at('puzzle-complete')).toBeGreaterThanOrEqual(2600);
   expect(at('memory-float')-at('memory-entrance')).toBeGreaterThanOrEqual(2600);
   expect(at('memory-rail')-at('memory-float')).toBeGreaterThanOrEqual(1950);
-  expect(at('memory-cta')-at('memory-rail')).toBeGreaterThanOrEqual(8300);
+  expect(at('memory-cta')-at('memory-rail')).toBeGreaterThanOrEqual(13300);
   const review = await page.evaluate(() => (window as unknown as { railReview: {seen:string[];samples:{elapsed:number;x:number}[]} }).railReview);
   expect(review.seen).toHaveLength(16);
   const speeds = review.samples.slice(1).map((sample, index) => (review.samples[index].x - sample.x) / (sample.elapsed - review.samples[index].elapsed));
   expect(speeds.length).toBeGreaterThanOrEqual(5);
   expect(Math.max(...speeds) / Math.min(...speeds)).toBeLessThan(1.05);
   await assertNoOverflow(page);
+  const browser = page.getByRole('region', {name:'เลื่อนดูภาพความทรงจำ'});
+  const scrollBefore = await browser.evaluate(node => node.scrollLeft);
+  const size = page.viewportSize()!;
+  const x = size.width * .25, y = size.height * .52;
+  if (name === 'mobile') {
+    const session = await context.newCDPSession(page);
+    await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    for (let i=1;i<=15;i++) await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+size.width*.5*i/15,y}]});
+    await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  } else {
+    await page.mouse.move(x,y); await page.mouse.down();
+    await page.mouse.move(x+size.width*.5,y,{steps:15}); await page.mouse.up();
+  }
+  await expect.poll(() => browser.evaluate(node=>node.scrollLeft)).toBeLessThan(scrollBefore-60);
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+  await browser.focus(); await page.keyboard.press('Home');
+  await expect.poll(() => browser.evaluate(node=>node.scrollLeft)).toBe(0);
+  await expect(page.getByRole('button',{name:'เปิดภาพความทรงจำ 1',exact:true})).toBeInViewport({ratio:.95});
+  await page.keyboard.press('End');
+  await expect(page.getByRole('button',{name:'เปิดภาพความทรงจำ 16',exact:true})).toBeInViewport({ratio:.95});
+  await page.screenshot({path:`test-results/${name}-browsable-rail.png`});
   await page.getByRole("button", { name: "เปิดภาพความทรงจำ 16", exact: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.getByAltText("ภาพความทรงจำ 16 ขนาดใหญ่")).toBeVisible();

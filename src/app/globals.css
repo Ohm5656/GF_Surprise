@@ -160,6 +160,10 @@ img { max-width: 100%; }
 .scene-memory-entrance .main-stage, .scene-memory-float .main-stage, .scene-memory-rail .main-stage, .scene-memory-cta .main-stage, .scene-letter-transition .main-stage { display: block; padding: 0; }
 .memory-motion { position: relative; width: 100%; min-height: 100svh; overflow: clip; }
 .motion-viewport { position: absolute; inset: 0; width: 100%; height: 100svh; overflow: hidden; }
+.motion-viewport.is-browsable { overflow-x: auto; overflow-y: hidden; touch-action: pan-x pan-y; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: #cbb9ee #111537; cursor: grab; }
+.motion-viewport.is-browsable:active { cursor: grabbing; }
+.motion-viewport.is-browsable .motion-photo { user-select: none; }
+.rail-browse-hint { font-size: 12px; color: #d8d0ed; margin: -8px 0 12px; }
 .motion-photo { position: absolute; padding: 0; border: 0; transform-origin: center; }
 .motion-photo figure { margin: 0; padding: 8px 8px 29px; background: #fffdf5; color: #51465b; box-shadow: 0 8px 22px #0006; position: relative; }
 .motion-photo img { display: block; width: 100%; height: clamp(110px, 23svh, 200px); object-fit: contain; background: #ece7dc; }

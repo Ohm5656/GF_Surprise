@@ -17,7 +17,7 @@ test("completion pause/reset cancels progression, failed photos have retry and a
   await expect(page.locator('.experience')).toHaveAttribute('data-scene','puzzle');
   await expect(page.locator('[data-placed="true"]')).toHaveCount(0);
   await solve(page,'keyboard');
-  await expect(page.getByRole('button',{name:'กดเพื่อไปต่อ'})).toBeVisible({timeout:20000});
+  await expect(page.getByRole('button',{name:'กดเพื่อไปต่อ'})).toBeVisible({timeout:26000});
   await expect(page.getByText('มีภาพโหลดไม่สำเร็จ 1 ใบ สามารถไปต่อได้')).toBeVisible();
   failPhoto = false;
   await page.getByRole('button',{name:'ลองโหลดรูปอีกครั้ง'}).click();

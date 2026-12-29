@@ -15,7 +15,7 @@
   },
   "rail": {
     "morphMs": 650,
-    "slideMs": 7000,
+    "slideMs": 12000,
     "direction": "left",
     "cards": "all sixteen, one continuous horizontal row of white Polaroid frames",
     "reference": "820214017.825561.mp4 around 4–7 seconds inside tablet web page",
