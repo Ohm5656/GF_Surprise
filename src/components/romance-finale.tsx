@@ -86,12 +86,14 @@ export function RomanceFinale({ frame, reducedMotion, onReplay }: { frame: Clock
     </>}
     <div className="romance-darkness" aria-hidden="true" style={{ opacity: dark, background: darkening ? `radial-gradient(ellipse, rgba(8,9,22,${dark}) 0%, #080916 85%)` : config.ending.backgroundAtEnd }} />
     {(scene === "finale-heart" || scene === "finale-hold") && <div className="heart-finale">
+      <div className="heart-composition">
       <svg className="finale-heart-art" viewBox="0 0 1000 900" fill="none" aria-label="ลายเส้นหัวใจ" role="img" data-draw-progress={heart.toFixed(3)}>
         <defs><linearGradient id="romance-heart-ink" x1="149" y1="180" x2="851" y2="785" gradientUnits="userSpaceOnUse"><stop stopColor="#EBA5B8" /><stop offset=".49" stopColor="#FFE3C5" /><stop offset="1" stopColor="#D78DA8" /></linearGradient><filter id="romance-heart-glow"><feGaussianBlur stdDeviation="11" /></filter></defs>
         <path d={heartPath} pathLength="1000" stroke="#F8B6C7" strokeOpacity=".37" strokeWidth="23" strokeLinecap="round" strokeLinejoin="round" filter="url(#romance-heart-glow)" strokeDasharray="1000" strokeDashoffset={1000 * (1 - (reducedMotion ? 1 : heart))} />
         <path d={heartPath} pathLength="1000" stroke="url(#romance-heart-ink)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1000" strokeDashoffset={1000 * (1 - (reducedMotion ? 1 : heart))} />
       </svg>
       <h1 className="heart-message"><HandwrittenText text={config.ending.text} progress={text} reducedMotion={reducedMotion} /></h1>
+      </div>
       {scene === "finale-hold" && <button className="text-button romance-replay" onClick={onReplay}>ดูเซอร์ไพรส์อีกครั้ง</button>}
     </div>}
   </section>;
