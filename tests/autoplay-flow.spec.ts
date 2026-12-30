@@ -18,7 +18,7 @@ test("when autoplay is blocked, the normal opening button unlocks sound without 
   });
   await observeAudio(page);
   await page.goto("/");
-  await expect.poll(() => page.evaluate(() => (window as unknown as { decodedSounds: number }).decodedSounds)).toBe(12);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { decodedSounds: number }).decodedSounds)).toBe(13);
   await expect.poll(() => page.evaluate(() => (window as unknown as { resumeAttempts: number }).resumeAttempts)).toBeGreaterThan(0);
   await expect(page.getByRole("button", { name: /เปิดเสียง|ปิดเสียง/ })).toHaveCount(0);
   expect(await soundEvents(page)).toHaveLength(0);
@@ -52,7 +52,7 @@ test("intro waits for a warming audio clock before writing all ten audible lette
     };
   });
   await observeAudio(page); await page.goto("/");
-  await expect.poll(() => page.evaluate(() => (window as unknown as { decodedSounds: number }).decodedSounds)).toBe(12);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { decodedSounds: number }).decodedSounds)).toBe(13);
   await page.waitForTimeout(250);
   expect((await soundEvents(page)).filter(event => event.kind === "typing")).toHaveLength(0);
   await expect(page.locator("#intro-heading .handwritten-text")).toHaveAttribute("data-write-progress", "1.000");

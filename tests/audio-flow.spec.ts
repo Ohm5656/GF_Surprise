@@ -4,13 +4,14 @@ import { solve } from "./helpers";
 import fireworks from "../src/config/motion/fireworks-presets.json";
 import paths from "../src/config/motion/collage-paths.json";
 import { backgroundMusic } from "../src/config/sound-effects";
+import { durations } from "../src/lib/scene-clock";
 
 test.use({ launchOptions: { args: ["--autoplay-policy=no-user-gesture-required"] } });
 
 test("effects autoplay without a sound toggle, type the greeting, follow fireworks, pause, and distinguish puzzle outcomes", async ({ page }) => {
   await observeAudio(page);
   await page.goto("/");
-  await expect.poll(() => page.evaluate(() => (window as unknown as { decodedSounds: number }).decodedSounds)).toBe(12);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { decodedSounds: number }).decodedSounds)).toBe(13);
   await expect(page.getByRole("button", { name: /เปิดเสียง|ปิดเสียง/ })).toHaveCount(0);
   await expect.poll(async () => (await soundEvents(page)).filter(event => event.kind === "typing").length).toBeGreaterThan(0);
   await expect(page.locator("#intro-heading .handwritten-text")).toHaveAttribute("data-write-progress", "1.000");
@@ -76,4 +77,20 @@ test("effects autoplay without a sound toggle, type the greeting, follow firewor
     expect(Math.abs(whooshes[index].elapsed - path.landAtMs - path.flightDurationMs * .32)).toBeLessThanOrEqual(120);
     expect(whooshes[index].rate).toBeCloseTo([.92, 1, 1.06, .96][index % 4], 5);
   });
+  expect((await soundEvents(page)).filter(event => event.kind === "rail-start")).toHaveLength(0);
+  await expect.poll(async () => (await soundEvents(page)).filter(event => event.kind === "rail-start").length).toBe(1);
+  const railCue = (await soundEvents(page)).find(event => event.kind === "rail-start")!;
+  expect(railCue.scene).toBe("memory-rail");
+  expect(Math.abs(railCue.elapsed - durations.morph)).toBeLessThanOrEqual(120);
+  await page.getByRole("button", { name: "หยุดแอนิเมชัน" }).click();
+  await expect.poll(contextState).toBe("suspended");
+  const railPausedAt = await contextTime();
+  const photoPosition = await page.locator(".motion-photo").first().getAttribute("style");
+  await page.waitForTimeout(300);
+  expect(await contextTime()).toBeCloseTo(railPausedAt, 3);
+  await expect(page.locator(".motion-photo").first()).toHaveAttribute("style", photoPosition!);
+  await page.getByRole("button", { name: "เล่นแอนิเมชัน" }).click();
+  await expect.poll(contextState).toBe("running");
+  await expect(page.locator(".experience")).toHaveAttribute("data-scene", "memory-cta", { timeout: 15000 });
+  expect((await soundEvents(page)).filter(event => event.kind === "rail-start")).toHaveLength(1);
 });

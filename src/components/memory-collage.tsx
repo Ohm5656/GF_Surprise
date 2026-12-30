@@ -29,6 +29,13 @@ export function MemoryCollage({ frame, reducedMotion, failedAssets, loading, onN
     return () => observer.disconnect();
   }, []);
   const { scene, elapsed } = frame;
+  const railStarted = useRef(false);
+  useEffect(() => {
+    if (scene !== "memory-rail" || frame.paused || elapsed < durations.morph || railStarted.current) return;
+    railStarted.current = true;
+    // One cue when the arranged photos begin travelling; never replay on resume.
+    if (elapsed - durations.morph <= 120) audio?.play("rail-start");
+  }, [audio, scene, elapsed, frame.paused]);
   const whooshed = useRef(new Set<string>());
   useEffect(() => {
     if (scene !== "memory-entrance" || frame.paused || reducedMotion) return;

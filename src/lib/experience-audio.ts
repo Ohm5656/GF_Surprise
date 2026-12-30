@@ -117,6 +117,7 @@ export class ExperienceAudio {
     if (scene !== "fireworks" && scene !== "greeting") {
       for (const item of this.active) if (item.firework) this.stop(item);
     }
+    if (scene !== "memory-rail") for (const item of this.active) if (item.name === "rail-start") this.stop(item);
   };
 
   play = (name: SoundName, pan = 0, rate = 1) => {
@@ -125,7 +126,7 @@ export class ExperienceAudio {
     if (context?.state === "running" && this.buffers.has(name)) { this.start(name, pan, rate); return; }
     // Allow the first click's chime to finish loading, but never replay stale cues.
     const requestedAt = performance.now(), generation = this.generation;
-    const maxDelay = name === "photo-whoosh" || name === "memory-insert" || name.startsWith("typing-") ? 120 : name.startsWith("firework-") ? 250 : 1200;
+    const maxDelay = name === "photo-whoosh" || name === "memory-insert" || name === "rail-start" || name.startsWith("typing-") ? 120 : name.startsWith("firework-") ? 250 : 1200;
     void Promise.all([this.loadEffect(name), this.resuming]).then(() => {
       if (generation === this.generation && performance.now() - requestedAt < maxDelay && !this.paused && !document.hidden && this.context?.state === "running") this.start(name, pan, rate);
     }).catch(() => { /* A missing effect must not break its button's action. */ });
@@ -138,6 +139,7 @@ export class ExperienceAudio {
     const source = context.createBufferSource(), gain = context.createGain();
     source.buffer = buffer; source.playbackRate.value = rate; gain.gain.value = soundEffects[name].volume;
     if (name === "memory-insert") this.music?.duck(.35, .7);
+    if (name === "rail-start") this.music?.duck(buffer.duration, .7);
     const pan = typeof context.createStereoPanner === "function" ? context.createStereoPanner() : undefined;
     source.connect(gain);
     if (pan) { pan.pan.value = Math.max(-.65, Math.min(.65, position)); gain.connect(pan); pan.connect(this.master); }
