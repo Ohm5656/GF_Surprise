@@ -1,0 +1,12 @@
+{
+  "file": "memory-music.mp3",
+  "source": "820300775.036142.mp4",
+  "startSeconds": 1.1,
+  "endSeconds": 171.6,
+  "durationSeconds": 170.5,
+  "sampleRate": 32000,
+  "channels": 2,
+  "integratedLufs": -18,
+  "truePeakDb": -3,
+  "crossfadeSeconds": 2.5
+}

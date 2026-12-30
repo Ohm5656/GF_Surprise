@@ -98,5 +98,15 @@
     "durationSeconds": 1.37,
     "limitedPeakDb": 1.04,
     "normalizationDb": -4
+  },
+  {
+    "file": "photo-whoosh.wav",
+    "source": "freesound_community-whoosh-6316.mp3",
+    "startSeconds": 0.04,
+    "endSeconds": 0.48,
+    "fadeOutSeconds": 0.03,
+    "durationSeconds": 0.44,
+    "limitedPeakDb": -2.7,
+    "normalizationDb": -4
   }
 ]
