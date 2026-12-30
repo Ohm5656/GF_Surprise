@@ -9,17 +9,24 @@ export class ExperienceAudio {
   private buffers = new Map<SoundName, AudioBuffer>();
   private active = new Set<PlayingSound>();
   private preparing: Promise<void> | null = null;
+  private resuming: Promise<void> | null = null;
+  private listeners = new Set<() => void>();
   private paused = false;
   private scene = "intro";
   private generation = 0;
   private keyIndex = 0;
   private lastKeyAt = -1;
+  subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
+  getTypingReady = () => !this.paused && this.context?.state === "running" && (["typing-a", "typing-b", "typing-c"] as const).every(name => this.buffers.has(name));
+  private notify = () => { this.listeners.forEach(listener => listener()); };
+
   private ensureContext() {
     if (this.context) return this.context;
     try {
       const Constructor = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!Constructor) throw new Error("Web Audio unavailable");
       this.context = new Constructor({ latencyHint: "interactive" });
+      this.context.onstatechange = this.notify;
       this.master = this.context.createGain(); this.master.gain.value = .8;
       const compressor = this.context.createDynamicsCompressor();
       compressor.threshold.value = -12; compressor.knee.value = 18; compressor.ratio.value = 4;
@@ -37,7 +44,7 @@ export class ExperienceAudio {
       const response = await fetch(item.src);
       if (!response.ok) throw new Error(`Sound unavailable: ${name}`);
       const decoded = await context.decodeAudioData(await response.arrayBuffer());
-      if (this.context === context) this.buffers.set(name as SoundName, decoded);
+      if (this.context === context) { this.buffers.set(name as SoundName, decoded); this.notify(); }
     })).then(() => undefined);
     return this.preparing;
   };
@@ -47,7 +54,7 @@ export class ExperienceAudio {
   unlock = () => {
     const context = this.ensureContext();
     if (context && !this.paused) {
-      void context.resume().catch(() => { /* Retry on the next ordinary interaction. */ });
+      this.resuming = context.resume().catch(() => { /* Retry on the next ordinary interaction. */ });
     }
     void this.prepare();
   };
@@ -55,10 +62,11 @@ export class ExperienceAudio {
   setPaused = (paused: boolean) => {
     if (this.paused === paused) return;
     this.paused = paused; this.generation++;
+    this.notify();
     const context = this.context;
     if (!context || context.state === "closed") return;
     if (paused) void context.suspend().catch(() => {});
-    else void context.resume().catch(() => {});
+    else this.resuming = context.resume().catch(() => {});
   };
 
   setScene = (scene: string) => {
@@ -77,7 +85,7 @@ export class ExperienceAudio {
     if (context?.state === "running" && this.buffers.has(name)) { this.start(name, pan); return; }
     // Allow the first click's chime to finish loading, but never replay stale cues.
     const requestedAt = performance.now(), generation = this.generation;
-    void this.prepare().then(() => {
+    void Promise.all([this.prepare(), this.resuming]).then(() => {
       if (generation === this.generation && performance.now() - requestedAt < 250 && !this.paused && !document.hidden && this.context?.state === "running") this.start(name, pan);
     });
   };
@@ -110,7 +118,8 @@ export class ExperienceAudio {
   stopAll = () => { this.generation++; for (const item of this.active) this.stop(item); };
   dispose = () => {
     this.stopAll(); const context = this.context; this.context = null; this.master = null;
-    this.buffers.clear(); this.preparing = null;
+    this.buffers.clear(); this.preparing = null; this.resuming = null;
+    if (context) context.onstatechange = null;
     if (context && context.state !== "closed") void context.close().catch(() => {});
   };
 }

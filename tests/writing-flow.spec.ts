@@ -4,8 +4,12 @@ import { assertNoOverflow } from "./helpers";
 
 test("greeting writes in order and the final message starts only after the heart is complete", async ({ page }, testInfo) => {
   await page.goto("/");
+  await page.mouse.click(5, 5);
   const greeting = page.locator("#intro-heading .handwritten-text");
-  await expect.poll(async () => Number(await greeting.getAttribute("data-written-count"))).toBeGreaterThan(0);
+  await expect.poll(async () => {
+    const count = Number(await greeting.getAttribute("data-written-count"));
+    return count > 0 && count < 11;
+  }).toBe(true);
   expect(Number(await greeting.getAttribute("data-write-progress"))).toBeLessThan(1);
   const initialWidth = (await greeting.boundingBox())!.width;
   await page.screenshot({ path: `test-results/${testInfo.project.name}-greeting-writing.png` });

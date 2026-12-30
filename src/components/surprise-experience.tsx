@@ -10,7 +10,7 @@ import { SceneClock, durations } from "@/lib/scene-clock";
 import memories from "@/config/memory-manifest.json";
 import { RomanceFinale } from "./romance-finale";
 import { HandwrittenText } from "./handwritten-text";
-import romance from "@/config/motion/letter-memory-finale.json";
+import { IntroScene } from "./intro-scene";
 import { useLetterVoice } from "@/lib/use-letter-voice";
 import type { ClockFrame } from "@/lib/scene-clock";
 import { ExperienceAudioContext, useExperienceAudio, useTypingSound } from "@/lib/use-experience-audio";
@@ -110,6 +110,7 @@ export function LetterSequence({ clock, frame, reducedMotion }: { clock: SceneCl
 export function SurpriseExperience() {
   const [clock] = useState(() => new SceneClock());
   const audio = useExperienceAudio(clock);
+  const openFromIntro = useCallback(() => clock.go("spark"), [clock]);
   const frame = useSyncExternalStore(clock.subscribe, clock.getSnapshot, clock.getSnapshot);
   const { scene, paused, elapsed } = frame;
   const reducedMotion = useSyncExternalStore(subscribeMotion, getReducedMotion, () => false);
@@ -145,12 +146,7 @@ export function SurpriseExperience() {
     <div className="night-sky" aria-hidden="true"><div className="skyline" /><img className="moon" src="/interaction/moon-glow.png" alt="" /></div>
     <Fireworks clock={clock} reducedMotion={reducedMotion} />
     <main ref={mainRef} tabIndex={-1} className="main-stage">
-      {scene === "intro" && <section className="intro-scene text-center scene-enter" aria-labelledby="intro-heading">
-        <h1 id="intro-heading" lang="en"><HandwrittenText text={surprise.intro.title} progress={(elapsed - romance.intro.writingDelayMs) / romance.intro.writingDurationMs} reducedMotion={reducedMotion} /></h1>
-        <div className="intro-gold-line" aria-hidden="true"><span>✧</span></div>
-        {surprise.intro.personalNote && <p className="intro-note">{surprise.intro.personalNote}</p>}
-        <button className="intro-button" onClick={() => goWithSound("spark")}><span aria-hidden="true">✧</span><span>{surprise.intro.button}</span></button>
-      </section>}
+      {scene === "intro" && <IntroScene audio={audio} frame={frame} reducedMotion={reducedMotion} onOpen={openFromIntro} />}
       {(scene === "spark" || scene === "fireworks") && <p className="sr-only" role="status">ประกายดาวและพลุปีใหม่</p>}
       {scene === "greeting" && <Celebration elapsed={elapsed} reducedMotion={reducedMotion} onNext={() => goWithSound("puzzle")} />}
       {(scene === "puzzle" || complete) && <Puzzle completeElapsed={complete ? elapsed : null} onRestart={() => clock.go("puzzle")} onComplete={() => clock.go("puzzle-complete")} />}

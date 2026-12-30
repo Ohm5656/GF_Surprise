@@ -13,6 +13,7 @@ test("effects autoplay without a sound toggle, type the greeting, follow firewor
   await expect.poll(() => page.evaluate(() => (window as unknown as { resumeAttempts: number }).resumeAttempts)).toBeGreaterThan(0);
   await expect.poll(async () => (await soundEvents(page)).filter(event => event.kind === "typing").length).toBeGreaterThan(0);
   await expect(page.locator("#intro-heading .handwritten-text")).toHaveAttribute("data-write-progress", "1.000");
+  expect((await soundEvents(page)).filter(event => event.kind === "typing" && event.scene === "intro")).toHaveLength(10);
   const finishedAt = (await soundEvents(page)).length;
   await page.waitForTimeout(200);
   expect(await soundEvents(page)).toHaveLength(finishedAt);
