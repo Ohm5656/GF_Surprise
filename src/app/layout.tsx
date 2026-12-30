@@ -2,9 +2,13 @@ import type { Metadata, Viewport } from "next";
 import { surprise } from "@/config/surprise";
 import "./globals.css";
 
+const description = "เค้กเค้กลองเปิดลิ้งค์ดูนะคะ เปิดในไอแพด เปิดเสียงด้วย";
+
 export const metadata: Metadata = {
   title: surprise.siteTitle,
-  description: "เซอร์ไพรส์ปีใหม่ พร้อมพลุ จิ๊กซอภาพ และจดหมาย",
+  description,
+  openGraph: { title: surprise.siteTitle, description },
+  twitter: { card: "summary", title: surprise.siteTitle, description },
   robots: { index: false, follow: false },
 };
 
