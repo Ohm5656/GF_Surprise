@@ -13,7 +13,7 @@ import { HandwrittenText } from "./handwritten-text";
 import { IntroScene } from "./intro-scene";
 import { useLetterVoice } from "@/lib/use-letter-voice";
 import type { ClockFrame } from "@/lib/scene-clock";
-import { ExperienceAudioContext, useExperienceAudio, useTypingSound } from "@/lib/use-experience-audio";
+import { ExperienceAudioContext, useAudioEffects, useExperienceAudio, useTypingSound } from "@/lib/use-experience-audio";
 
 const motionQuery = "(prefers-reduced-motion: reduce)";
 const subscribeMotion = (callback: () => void) => {
@@ -24,8 +24,10 @@ const subscribeMotion = (callback: () => void) => {
 const getReducedMotion = () => window.matchMedia(motionQuery).matches;
 
 function Celebration({ onNext, elapsed, reducedMotion }: { onNext: () => void; elapsed: number; reducedMotion: boolean }) {
+  const audio = useAudioEffects();
   const writing = surprise.celebration.writing;
   const ready = elapsed >= Math.max(durations.greeting, writing.anniversaryDelayMs + writing.anniversaryMs);
+  useEffect(() => { if (ready) audio?.requestMusic(); }, [audio, ready]);
   return <section className="celebration-scene text-center" aria-labelledby="new-year-heading">
     <h1 id="new-year-heading" className="new-year-title"><HandwrittenText text={surprise.newYearTitle} progress={elapsed / writing.titleMs} reducedMotion={reducedMotion} /></h1>
     <p className="new-year-number"><HandwrittenText text={surprise.year} progress={(elapsed - writing.yearDelayMs) / writing.yearMs} reducedMotion={reducedMotion} /></p>
@@ -140,17 +142,20 @@ export function SurpriseExperience() {
   }, [scene]);
   const memory = scene.startsWith("memory-") || scene === "letter-transition";
   const complete = scene === "puzzle-complete";
-  const goWithSound = (next: Parameters<SceneClock["go"]>[0]) => { clock.go(next); audio.play("ui-open"); };
+  const goTo = (next: Parameters<SceneClock["go"]>[0]) => clock.go(next);
   return <ExperienceAudioContext.Provider value={audio}><div className={`experience scene-${scene}`} data-scene={scene} data-elapsed={Math.round(elapsed)} data-motion={!reducedMotion} data-paused={paused}
-    onPointerDownCapture={audio.unlock} onKeyDownCapture={audio.unlock}>
+    onPointerDownCapture={audio.unlock} onKeyDownCapture={audio.unlock} onClick={event => {
+      const button = (event.target as Element).closest("button");
+      if (button && !button.matches(".tray-piece, .board-targets button, .motion-button")) audio.play("ui-open");
+    }}>
     <div className="night-sky" aria-hidden="true"><div className="skyline" /><img className="moon" src="/interaction/moon-glow.png" alt="" /></div>
     <Fireworks clock={clock} reducedMotion={reducedMotion} />
     <main ref={mainRef} tabIndex={-1} className="main-stage">
       {scene === "intro" && <IntroScene audio={audio} frame={frame} reducedMotion={reducedMotion} onOpen={openFromIntro} />}
       {(scene === "spark" || scene === "fireworks") && <p className="sr-only" role="status">ประกายดาวและพลุปีใหม่</p>}
-      {scene === "greeting" && <Celebration elapsed={elapsed} reducedMotion={reducedMotion} onNext={() => goWithSound("puzzle")} />}
+      {scene === "greeting" && <Celebration elapsed={elapsed} reducedMotion={reducedMotion} onNext={() => goTo("puzzle")} />}
       {(scene === "puzzle" || complete) && <Puzzle completeElapsed={complete ? elapsed : null} onRestart={() => clock.go("puzzle")} onComplete={() => clock.go("puzzle-complete")} />}
-      {memory && <MemoryCollage frame={frame} reducedMotion={reducedMotion} failedAssets={failedAssets} loading={loading} onNext={() => goWithSound("letter-transition")} />}
+      {memory && <MemoryCollage frame={frame} reducedMotion={reducedMotion} failedAssets={failedAssets} loading={loading} onNext={() => goTo("letter-transition")} />}
       {(scene === "letter" || scene === "book-complete-hold") && <LetterSequence clock={clock} frame={frame} reducedMotion={reducedMotion} />}
       {(scene === "monthly-memory" || scene.startsWith("finale-")) && <RomanceFinale frame={frame} reducedMotion={reducedMotion} onReplay={clock.reset} />}
     </main>

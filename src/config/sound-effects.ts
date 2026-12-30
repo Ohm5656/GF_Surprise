@@ -10,5 +10,8 @@ export const soundEffects = {
   "firework-burst-a": { src: "/sounds/firework-burst-a.wav", volume: .38 },
   "firework-burst-b": { src: "/sounds/firework-burst-b.wav", volume: .40 },
   "firework-finale": { src: "/sounds/firework-finale.wav", volume: .48 },
+  "photo-whoosh": { src: "/sounds/photo-whoosh.wav", volume: .25 },
 } as const;
 export type SoundName = keyof typeof soundEffects;
+
+export const backgroundMusic = { src: "/sounds/memory-music.mp3", volume: .34, crossfadeSeconds: 2.5 } as const;

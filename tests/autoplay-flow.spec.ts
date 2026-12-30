@@ -18,7 +18,7 @@ test("when autoplay is blocked, the normal opening button unlocks sound without 
   });
   await observeAudio(page);
   await page.goto("/");
-  await expect.poll(() => page.evaluate(() => (window as unknown as { decodedSounds: number }).decodedSounds)).toBe(10);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { decodedSounds: number }).decodedSounds)).toBe(11);
   await expect.poll(() => page.evaluate(() => (window as unknown as { resumeAttempts: number }).resumeAttempts)).toBeGreaterThan(0);
   await expect(page.getByRole("button", { name: /เปิดเสียง|ปิดเสียง/ })).toHaveCount(0);
   expect(await soundEvents(page)).toHaveLength(0);

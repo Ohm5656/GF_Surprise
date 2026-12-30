@@ -84,7 +84,6 @@ export function Puzzle({ onComplete, onRestart, completeElapsed }: { onComplete:
   }
 
   function showHint() {
-    if (!hint) audio?.play("ui-open");
     setHint(value => !value);
     if (hintTimer.current) clearTimeout(hintTimer.current);
     hintTimer.current = setTimeout(() => setHint(false), 2500);

@@ -2,15 +2,16 @@ import { test, expect } from "@playwright/test";
 import { observeAudio, soundEvents } from "./audio-observer";
 import { solve } from "./helpers";
 import fireworks from "../src/config/motion/fireworks-presets.json";
+import paths from "../src/config/motion/collage-paths.json";
+import { backgroundMusic } from "../src/config/sound-effects";
 
 test.use({ launchOptions: { args: ["--autoplay-policy=no-user-gesture-required"] } });
 
 test("effects autoplay without a sound toggle, type the greeting, follow fireworks, pause, and distinguish puzzle outcomes", async ({ page }) => {
   await observeAudio(page);
   await page.goto("/");
-  await expect.poll(() => page.evaluate(() => (window as unknown as { decodedSounds: number }).decodedSounds)).toBe(10);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { decodedSounds: number }).decodedSounds)).toBe(11);
   await expect(page.getByRole("button", { name: /เปิดเสียง|ปิดเสียง/ })).toHaveCount(0);
-  await expect.poll(() => page.evaluate(() => (window as unknown as { resumeAttempts: number }).resumeAttempts)).toBeGreaterThan(0);
   await expect.poll(async () => (await soundEvents(page)).filter(event => event.kind === "typing").length).toBeGreaterThan(0);
   await expect(page.locator("#intro-heading .handwritten-text")).toHaveAttribute("data-write-progress", "1.000");
   expect((await soundEvents(page)).filter(event => event.kind === "typing" && event.scene === "intro")).toHaveLength(10);
@@ -38,6 +39,11 @@ test("effects autoplay without a sound toggle, type the greeting, follow firewor
   expect(greetingKeys.some(event => event.elapsed < 900)).toBe(true);
   expect(greetingKeys.some(event => event.elapsed >= 1000 && event.elapsed < 1700)).toBe(true);
   expect(greetingKeys.some(event => event.elapsed >= 1750)).toBe(true);
+  await expect.poll(async () => (await soundEvents(page)).filter(event => event.kind === "music").length).toBe(2);
+  const music = (await soundEvents(page)).filter(event => event.kind === "music");
+  const lastKey = greetingKeys.at(-1)!;
+  expect(music[0].scheduledAt).toBeGreaterThanOrEqual(lastKey.time + lastKey.duration / 1000);
+  expect(music[1].scheduledAt - music[0].scheduledAt).toBeCloseTo(music[0].duration / 1000 - backgroundMusic.crossfadeSeconds, 2);
   await page.screenshot({ path: `test-results/greeting-with-typing-${test.info().project.name}.png` });
 
   await page.getByRole("button", { name: "เปิดภาพที่ซ่อนอยู่", exact: true }).click();
@@ -62,4 +68,12 @@ test("effects autoplay without a sound toggle, type the greeting, follow firewor
   await expect.poll(contextState).toBe("suspended");
   await page.evaluate(() => { Object.defineProperty(document, "hidden", { configurable: true, value: false }); document.dispatchEvent(new Event("visibilitychange")); });
   await expect.poll(contextState).toBe("running");
+  expect((await soundEvents(page)).filter(event => event.kind === "music")).toHaveLength(2);
+  await expect(page.locator(".experience")).toHaveAttribute("data-scene", "memory-entrance");
+  await expect.poll(async () => (await soundEvents(page)).filter(event => event.kind === "whoosh").length).toBe(16);
+  const whooshes = (await soundEvents(page)).filter(event => event.kind === "whoosh");
+  paths.cards.forEach((path, index) => {
+    expect(Math.abs(whooshes[index].elapsed - path.landAtMs - path.flightDurationMs * .32)).toBeLessThanOrEqual(120);
+    expect(whooshes[index].rate).toBeCloseTo([.92, 1, 1.06, .96][index % 4], 5);
+  });
 });

@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { enterPuzzle, solve, assertNoOverflow, dragPiece } from "./helpers";
-import { observeAudio, soundEvents } from "./audio-observer";
+import { observeAudio, soundEvents, soundStops } from "./audio-observer";
 test.use({ video: "on" });
 
 test("opening, outside pieces, assembled photo, all 16 memories, letter and replay", async ({ page, context }, testInfo) => {
@@ -136,13 +136,19 @@ test("opening, outside pieces, assembled photo, all 16 memories, letter and repl
   await page.keyboard.press('End');
   await expect(page.getByRole('button',{name:'เปิดภาพความทรงจำ 16',exact:true})).toBeInViewport({ratio:.95});
   await page.screenshot({path:`test-results/${name}-browsable-rail.png`});
+  const modalChimesBefore = (await soundEvents(page)).filter(event => event.kind === "ui").length;
   await page.getByRole("button", { name: "เปิดภาพความทรงจำ 16", exact: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.getByAltText("ภาพความทรงจำ 16 ขนาดใหญ่")).toBeVisible();
   await page.getByRole("button", { name: "ภาพถัดไป", exact: true }).click();
   await expect(page.getByAltText("ภาพความทรงจำ 1 ขนาดใหญ่")).toBeVisible();
+  expect((await soundEvents(page)).filter(event => event.kind === "ui")).toHaveLength(modalChimesBefore + 2);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).not.toBeVisible();
+  await page.getByRole("button", { name: "เปิดภาพความทรงจำ 16", exact: true }).click();
+  await page.getByRole("button", { name: "ปิดภาพ", exact: true }).click();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
+  expect((await soundEvents(page)).filter(event => event.kind === "ui")).toHaveLength(modalChimesBefore + 4);
   await page.waitForTimeout(1500);
   await expect(page.locator(".experience")).toHaveAttribute("data-scene", "memory-cta");
   await page.getByRole("button", { name: "กดเพื่อไปต่อ", exact: true }).click();
@@ -209,8 +215,12 @@ test("opening, outside pieces, assembled photo, all 16 memories, letter and repl
   await page.waitForTimeout(1200);
   await expect(page.locator('.experience')).toHaveAttribute('data-scene','finale-hold');
   await page.screenshot({path:`test-results/${name}-finale.png`});
+  expect((await soundEvents(page)).filter(event => event.kind === "whoosh")).toHaveLength(16);
+  const musicPlays = (await soundEvents(page)).filter(event => event.kind === "music").length;
   await page.getByRole("button", { name: "ดูเซอร์ไพรส์อีกครั้ง" }).click();
   await expect(page.locator(".experience")).toHaveAttribute("data-scene", "intro");
   await expect(page.locator(".fireworks canvas")).toHaveAttribute("data-phase", "waiting");
+  expect((await soundStops(page)).filter(event => event.kind === "music")).toHaveLength(2);
+  expect((await soundEvents(page)).filter(event => event.kind === "music")).toHaveLength(musicPlays);
   expect(errors).toEqual([]);
 });

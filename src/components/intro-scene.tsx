@@ -20,16 +20,16 @@ export function IntroScene({ audio, frame, reducedMotion, onOpen }: { audio: Exp
   useEffect(() => {
     if (!opening || startedAt !== null || frame.paused) return;
     // Failed/unsupported audio must not prevent opening the surprise.
-    const fallback = setTimeout(onOpen, 1500);
+    const fallback = setTimeout(onOpen, audio.isTypingLoading() ? 6000 : 1500);
     return () => clearTimeout(fallback);
-  }, [opening, startedAt, frame.paused, onOpen]);
+  }, [audio, opening, startedAt, frame.paused, onOpen]);
 
   return <section className="intro-scene text-center scene-enter" aria-labelledby="intro-heading">
     <h1 id="intro-heading" lang="en"><HandwrittenText text={surprise.intro.title} progress={progress} reducedMotion={reducedMotion || startedAt === null} /></h1>
     <div className="intro-gold-line" aria-hidden="true"><span>✧</span></div>
     {surprise.intro.personalNote && <p className="intro-note">{surprise.intro.personalNote}</p>}
     <button className="intro-button" disabled={opening} aria-busy={opening} onClick={() => {
-      audio.unlock(); audio.play("ui-open");
+      audio.unlock();
       if (complete) onOpen(); else setOpening(true);
     }}><span aria-hidden="true">✧</span><span>{surprise.intro.button}</span></button>
   </section>;

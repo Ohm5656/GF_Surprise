@@ -29,6 +29,18 @@ export function MemoryCollage({ frame, reducedMotion, failedAssets, loading, onN
     return () => observer.disconnect();
   }, []);
   const { scene, elapsed } = frame;
+  const whooshed = useRef(new Set<string>());
+  useEffect(() => {
+    if (scene !== "memory-entrance" || frame.paused || reducedMotion) return;
+    for (const [index, path] of paths.cards.entries()) {
+      const cueAt = path.landAtMs + path.flightDurationMs * .32;
+      if (elapsed < cueAt || whooshed.current.has(path.id)) continue;
+      whooshed.current.add(path.id);
+      if (elapsed - cueAt > 120) continue;
+      const direction = origins[path.from][0];
+      audio?.play("photo-whoosh", direction ? direction * .65 : (path.settledXPercent / 100 - .5) * .7, [.92, 1, 1.06, .96][index % 4]);
+    }
+  }, [audio, scene, elapsed, frame.paused, reducedMotion]);
   const rail = scene === "memory-rail" || scene === "memory-cta" || scene === "letter-transition";
   const morph = rail ? scene === "memory-rail" ? clamp(elapsed / durations.morph) : 1 : 0;
   const progress = scene === "memory-rail" ? clamp((elapsed - durations.morph) / durations.slide) : scene === "memory-cta" || scene === "letter-transition" ? 1 : 0;
@@ -93,7 +105,7 @@ export function MemoryCollage({ frame, reducedMotion, failedAssets, loading, onN
         const rotation = mix(mix(path.startingRotationDeg, path.settledRotationDeg, ease) + (floating ? wave * path.floatTiltDeg : 0), (index % 3 - 1) * 2, t);
         const failed = errors.includes(photo.src);
         return <button key={photo.id} className="motion-photo" data-memory-id={photo.id} data-month={photo.month} data-from={path.from} disabled={!cta}
-          aria-label={`เปิดภาพความทรงจำ ${index + 1}`} onClick={() => { setActive(index); dialogRef.current?.showModal(); audio?.play("ui-open"); }}
+          aria-label={`เปิดภาพความทรงจำ ${index + 1}`} onClick={() => { setActive(index); dialogRef.current?.showModal(); }}
           style={{ width: mix(width, geometry.cardWidth, t), left: cx, top: cy, opacity: reducedMotion ? flight : Math.min(1, flight * 5), zIndex: rail ? index + 1 : path.depth, transform: `translate(-50%, -50%) rotate(${rotation}deg) scale(${mix(.85, 1, ease)})` }}>
           <figure><img src={photo.src} alt={`ภาพความทรงจำ ${index + 1}`} style={{ objectPosition: photo.focalPoint, height: mix(small ? geometry.height * .15 : Math.min(200, Math.max(110, geometry.height * .23)), geometry.height * .23, t) }} draggable={false}
             onError={() => setErrors(current => current.includes(photo.src) ? current : [...current, photo.src])}
