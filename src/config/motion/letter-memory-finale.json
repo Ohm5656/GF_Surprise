@@ -1,11 +1,10 @@
 {
-  "version": 6,
+  "version": 7,
   "unit": "milliseconds",
   "entry": {
     "trigger": "book typing complete AND voice narration ended if a voice track is present; otherwise book typing complete",
-    "holdAfterCompletionMs": 2000,
     "transitionToMonthOneMs": 850,
-    "note": "Do not start the 2-second hold at the start of typing or when the book opens. Audio is a later user-supplied file; do not invent voice content."
+    "note": "Keep the finished letter open for reading indefinitely. Show the Next button after typing and optional narration finish; only a button press starts the monthly montage."
   },
   "monthlyMontage": {
     "count": 12,

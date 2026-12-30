@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { enterPuzzle, solve, assertNoOverflow } from "./helpers";
 
-test("letter waits for the last glyph and optional narration, pauses audio, then holds for two seconds", async ({ page }) => {
+test("letter waits for typing and narration, then stays open until Next is pressed", async ({ page }) => {
   const { buildSync } = await import('esbuild');
   const result = buildSync({ stdin: { contents: `
     import React, {useEffect,useSyncExternalStore} from 'react';
@@ -39,9 +39,12 @@ test("letter waits for the last glyph and optional narration, pauses audio, then
   await page.goto('/'); await page.addScriptTag({content:result.outputFiles[0].text});
   await page.evaluate(() => (window as unknown as {renderLetterSequence:()=>void}).renderLetterSequence());
   const sequence = page.getByTestId('voice-sequence');
+  await expect(page.getByRole('button',{name:'ไปต่อ',exact:true})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'แสดงข้อความทั้งหมด'})).toHaveCount(0);
   await expect(page.getByTestId('letter-body')).toHaveAttribute('data-finished','true');
   await expect(page.locator('.typing-cursor')).toHaveCount(0);
   await expect(sequence).toHaveAttribute('data-scene','letter');
+  await expect(page.getByRole('button',{name:'ไปต่อ',exact:true})).toHaveCount(0);
   await page.getByRole('button',{name:'Toggle pause'}).click();
   await expect.poll(() => page.evaluate(() => (window as unknown as {testVoice:{paused:boolean}}).testVoice.paused)).toBe(true);
   const before = await sequence.getAttribute('data-elapsed'); await page.waitForTimeout(400);
@@ -56,17 +59,19 @@ test("letter waits for the last glyph and optional narration, pauses audio, then
   await expect.poll(() => page.evaluate(() => (window as unknown as {testVoice:{paused:boolean}}).testVoice.paused)).toBe(false);
   await page.evaluate(() => { const voice=(window as unknown as {testVoice:{ended:boolean;onended:()=>void}}).testVoice;voice.ended=true;voice.onended(); });
   await expect(sequence).toHaveAttribute('data-scene','book-complete-hold');
+  await expect(page.getByRole('button',{name:'ไปต่อ',exact:true})).toBeVisible();
+  await page.waitForTimeout(2600);
+  await expect(sequence).toHaveAttribute('data-scene','book-complete-hold');
+  await page.getByRole('button',{name:'ไปต่อ',exact:true}).click();
   await expect(sequence).toHaveAttribute('data-scene','monthly-memory');
-  const holdDuration = () => page.evaluate(() => {
-    const events=(window as unknown as {letterTimings:{scene:string;time:number}[]}).letterTimings;
-    return events.find(event=>event.scene==='monthly-memory')!.time-events.find(event=>event.scene==='book-complete-hold')!.time;
-  });
-  expect(await holdDuration()).toBeGreaterThanOrEqual(1980);
   await page.evaluate(() => (window as unknown as {renderLetterSequence:(reduced:boolean)=>void}).renderLetterSequence(true));
   await expect(page.getByTestId('letter-body')).toHaveAttribute('data-finished','true');
   await expect(sequence).toHaveAttribute('data-scene','book-complete-hold');
+  await page.waitForTimeout(2200);
+  await expect(sequence).toHaveAttribute('data-scene','book-complete-hold');
+  await page.getByRole('button',{name:'ไปต่อ',exact:true}).focus();
+  await page.keyboard.press('Enter');
   await expect(sequence).toHaveAttribute('data-scene','monthly-memory');
-  expect(await holdDuration()).toBeGreaterThanOrEqual(1980);
 });
 
 test("completion pause/reset cancels progression, failed photos have retry and a working exit", async ({ page }) => {
@@ -128,7 +133,7 @@ test("keyboard placement, Escape and reduced motion work at 320px", async ({ pag
   await assertNoOverflow(page);
 });
 
-test("configured Thai text types by grapheme, supports reveal-all and reduced motion", async ({ page }) => {
+test("configured Thai text finishes typing without a skip control and supports reduced motion", async ({ page }) => {
   const { buildSync } = await import("esbuild");
   const result = buildSync({
     stdin: {
@@ -147,8 +152,9 @@ test("configured Thai text types by grapheme, supports reveal-all and reduced mo
   await expect(page.locator(".typing-cursor")).toBeVisible();
   await expect(typed).toContainText("สวัสดี");
   await expect(page.getByTestId("letter-body")).toHaveAttribute("data-finished", "false");
-  await page.getByRole("button", { name: "แสดงข้อความทั้งหมด" }).click();
+  await expect(page.getByRole("button", { name: "แสดงข้อความทั้งหมด" })).toHaveCount(0);
   await expect(typed).toHaveText(sample);
+  await expect(page.getByTestId("letter-body")).toHaveAttribute("data-finished", "true");
   await page.evaluate((text) => (window as unknown as { renderLetter: (text: string, reduced?: boolean) => void }).renderLetter(text, true), sample);
   await expect(typed).toHaveText(sample);
   await expect(page.locator(".typing-cursor")).toHaveCount(0);

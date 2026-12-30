@@ -121,12 +121,12 @@
   },
   {
     "file": "rail-start.wav",
-    "source": "freesound_community-winfantasia-6912.mp3",
+    "source": "freesound_community-whoosh-6316.mp3",
     "startSeconds": 0.04,
-    "endSeconds": 3.24,
-    "fadeOutSeconds": 0.12,
-    "durationSeconds": 3.2,
-    "limitedPeakDb": -12.45,
+    "endSeconds": 0.48,
+    "fadeOutSeconds": 0.03,
+    "durationSeconds": 0.44,
+    "limitedPeakDb": -2.7,
     "normalizationDb": -4
   }
 ]

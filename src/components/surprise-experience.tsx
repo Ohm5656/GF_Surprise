@@ -41,10 +41,9 @@ export function TypedLetter({ reducedMotion, text, paused = false, elapsed, onCo
     ? Array.from(new Intl.Segmenter("th", { granularity: "grapheme" }).segment(text), (part) => part.segment)
     : Array.from(text), [text]);
   const [visible, setVisible] = useState(0);
-  const [showAll, setShowAll] = useState(false);
   const count = elapsed === undefined ? visible : Math.max(0, Math.floor((elapsed - surprise.timing.letterStartMs) / surprise.timing.typingGraphemeMs));
-  const finished = reducedMotion || showAll || count >= graphemes.length;
-  useTypingSound(graphemes, Math.min(count, graphemes.length), !reducedMotion && !showAll && !paused);
+  const finished = reducedMotion || count >= graphemes.length;
+  useTypingSound(graphemes, Math.min(count, graphemes.length), !reducedMotion && !paused);
   useEffect(() => { if (finished) onComplete?.(); }, [finished, onComplete]);
 
   useEffect(() => {
@@ -64,11 +63,10 @@ export function TypedLetter({ reducedMotion, text, paused = false, elapsed, onCo
       <p aria-hidden="true" className="whitespace-pre-wrap">{finished ? text : graphemes.slice(0, count).join("")}{!finished && <span className="typing-cursor">|</span>}</p>
     </div>
     {surprise.letter.signature && <p className="letter-signature" style={{ opacity: finished ? 1 : 0 }}>{surprise.letter.signature}</p>}
-    {!finished && <button type="button" className="show-all" onClick={() => setShowAll(true)}>แสดงข้อความทั้งหมด</button>}
   </>;
 }
 
-function MemoryFinale({ opened, reducedMotion, paused, elapsed, onOpen, onTypingComplete }: { opened: boolean; reducedMotion: boolean; paused: boolean; elapsed: number; onOpen: () => void; onTypingComplete: () => void }) {
+function MemoryFinale({ opened, reducedMotion, paused, elapsed, onOpen, onTypingComplete, canContinue, onContinue }: { opened: boolean; reducedMotion: boolean; paused: boolean; elapsed: number; onOpen: () => void; onTypingComplete: () => void; canContinue: boolean; onContinue: () => void }) {
   useEffect(() => {
     if (opened || surprise.timing.photoToLetterMs <= 0) return;
     const timer = setTimeout(onOpen, surprise.timing.photoToLetterMs);
@@ -87,6 +85,7 @@ function MemoryFinale({ opened, reducedMotion, paused, elapsed, onOpen, onTyping
         <h1 id="letter-heading"><span aria-hidden="true">✧ · </span>{surprise.letter.title}<span aria-hidden="true"> · ♡</span></h1>
         {surprise.letter.recipient && <p className="letter-recipient">{surprise.letter.recipient}</p>}
         {opened && <TypedLetter text={surprise.letter.paragraphs.join("\n\n")} reducedMotion={reducedMotion} paused={paused} elapsed={elapsed} onComplete={onTypingComplete} />}
+        {opened && canContinue && <div className="letter-actions"><button type="button" className="letter-continue" onClick={onContinue}>ไปต่อ <span aria-hidden="true">→</span></button></div>}
       </div>
     </article>
     {!opened && <button className="text-button photo-next" type="button" onClick={onOpen}>เปิดจดหมาย</button>}
@@ -104,7 +103,7 @@ export function LetterSequence({ clock, frame, reducedMotion }: { clock: SceneCl
     if (frame.scene === "letter" && frame.elapsed >= 850 && typingDone && voice.ended && !frame.paused) clock.go("book-complete-hold");
   }, [clock, frame, typingDone, voice.ended]);
   return <>
-    <MemoryFinale opened reducedMotion={reducedMotion} paused={frame.paused} elapsed={frame.scene === "book-complete-hold" ? Number.MAX_SAFE_INTEGER : frame.elapsed} onOpen={() => clock.go("letter")} onTypingComplete={onTypingComplete} />
+    <MemoryFinale opened reducedMotion={reducedMotion} paused={frame.paused} elapsed={frame.scene === "book-complete-hold" ? Number.MAX_SAFE_INTEGER : frame.elapsed} onOpen={() => clock.go("letter")} onTypingComplete={onTypingComplete} canContinue={typingDone && voice.ended} onContinue={() => clock.go("monthly-memory")} />
     {(voice.error || voice.blocked) && <div className="voice-controls" role="status"><p>{voice.error ? "โหลดเสียงไม่สำเร็จ" : "แตะเพื่อเล่นเสียง"}</p><button className="text-button" onClick={voice.retry}>เล่นเสียงอีกครั้ง</button><button className="text-button" onClick={voice.skip}>อ่านต่อโดยไม่ใช้เสียง</button></div>}
   </>;
 }

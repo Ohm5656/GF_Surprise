@@ -20,7 +20,7 @@ const clips = [
   ["firework-finale", "tommylynn-cake-firework-and-mortars-1-371028.mp3", 12.480, 13.850, .220],
   ["photo-whoosh", "freesound_community-whoosh-6316.mp3", .040, .480, .030],
   ["memory-insert", "alexis_gaming_cam-camera-appareil-photo-prise-shot-346097.mp3", .170, .940, .060],
-  ["rail-start", "freesound_community-winfantasia-6912.mp3", .040, 3.240, .120],
+  ["rail-start", "freesound_community-whoosh-6316.mp3", .040, .480, .030],
 ];
 const rate = 44100;
 const provenance = [];

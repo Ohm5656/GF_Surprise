@@ -16,7 +16,6 @@ const automatic: Partial<Record<Scene, [number, Scene]>> = {
   "puzzle-complete": [durations.success + durations.hold, "memory-entrance"],
   "memory-entrance": [durations.entrance, "memory-float"], "memory-float": [durations.float, "memory-rail"],
   "memory-rail": [durations.morph + durations.slide, "memory-cta"], "letter-transition": [durations.letter, "letter"],
-  "book-complete-hold": [romance.entry.holdAfterCompletionMs, "monthly-memory"],
   "monthly-memory": [monthlyDuration, "finale-darken"],
   "finale-darken": [romance.ending.darkenMs, "finale-heart"],
   "finale-heart": [romance.ending.heartDrawMs + romance.ending.textStartAfterHeartMs + romance.ending.textRevealMs, "finale-hold"],

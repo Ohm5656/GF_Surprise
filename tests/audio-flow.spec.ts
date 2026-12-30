@@ -4,7 +4,6 @@ import { solve } from "./helpers";
 import fireworks from "../src/config/motion/fireworks-presets.json";
 import paths from "../src/config/motion/collage-paths.json";
 import { backgroundMusic } from "../src/config/sound-effects";
-import { durations } from "../src/lib/scene-clock";
 
 test.use({ launchOptions: { args: ["--autoplay-policy=no-user-gesture-required"] } });
 
@@ -81,7 +80,8 @@ test("effects autoplay without a sound toggle, type the greeting, follow firewor
   await expect.poll(async () => (await soundEvents(page)).filter(event => event.kind === "rail-start").length).toBe(1);
   const railCue = (await soundEvents(page)).find(event => event.kind === "rail-start")!;
   expect(railCue.scene).toBe("memory-rail");
-  expect(Math.abs(railCue.elapsed - durations.morph)).toBeLessThanOrEqual(120);
+  expect(railCue.elapsed).toBeLessThanOrEqual(120);
+  expect(railCue.duration).toBe(440);
   await page.getByRole("button", { name: "หยุดแอนิเมชัน" }).click();
   await expect.poll(contextState).toBe("suspended");
   const railPausedAt = await contextTime();

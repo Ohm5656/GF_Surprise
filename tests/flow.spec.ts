@@ -5,7 +5,7 @@ import montage from "../src/config/motion/letter-memory-finale.json";
 test.use({ video: "on" });
 
 test("opening, outside pieces, assembled photo, all 16 memories, letter and replay", async ({ page, context }, testInfo) => {
-  test.setTimeout(150_000);
+  test.setTimeout(180_000);
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   page.on("response", response => { if (response.status() >= 400 && new URL(response.url()).origin === "http://127.0.0.1:3100") errors.push(`${response.status()} ${response.url()}`); });
@@ -159,7 +159,10 @@ test("opening, outside pieces, assembled photo, all 16 memories, letter and repl
   await expect(page.getByTestId("letter-body")).toHaveAttribute("data-finished", "false");
   await expect(page.getByTestId("letter-body").locator(".sr-only")).toContainText("เค้กเค้ก");
   await assertNoOverflow(page);
-  await expect(page.locator('.experience')).toHaveAttribute('data-scene','book-complete-hold');
+  await expect(page.getByRole('button',{name:'แสดงข้อความทั้งหมด'})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'ไปต่อ',exact:true})).toHaveCount(0);
+  await expect(page.locator('.experience')).toHaveAttribute('data-scene','book-complete-hold',{timeout:30000});
+  await expect(page.getByTestId('letter-body').locator('[aria-hidden="true"]')).toContainText('โอห์มรักเค้กเค้กนะ ❤️');
   expect((await soundEvents(page)).some(event => event.kind === "typing" && event.scene === "letter")).toBe(true);
   await page.getByRole('button',{name:'หยุดแอนิเมชัน'}).click();
   const holdElapsed = await page.locator('.experience').getAttribute('data-elapsed');
@@ -167,7 +170,13 @@ test("opening, outside pieces, assembled photo, all 16 memories, letter and repl
   await expect(page.locator('.experience')).toHaveAttribute('data-elapsed',holdElapsed!);
   await page.screenshot({path:`test-results/${name}-book-hold.png`});
   await page.getByRole('button',{name:'เล่นแอนิเมชัน'}).click();
+  await page.waitForTimeout(2600);
+  await expect(page.locator('.experience')).toHaveAttribute('data-scene','book-complete-hold');
+  await assertNoOverflow(page);
+  const nextChimes = (await soundEvents(page)).filter(event => event.kind === 'ui').length;
+  await page.getByRole('button',{name:'ไปต่อ',exact:true}).click();
   await expect(page.locator('.experience')).toHaveAttribute('data-scene','monthly-memory');
+  await expect.poll(async () => (await soundEvents(page)).filter(event => event.kind === 'ui').length).toBe(nextChimes + 1);
   await expect(page.locator('.monthly-board-border')).toHaveCount(0);
   const afterLetter = await page.evaluate(() => (window as unknown as {sceneHistory:{scene:string;time:number}[]}).sceneHistory);
   expect(afterLetter.find(item=>item.scene==='monthly-memory')!.time-afterLetter.find(item=>item.scene==='book-complete-hold')!.time).toBeGreaterThanOrEqual(2650);

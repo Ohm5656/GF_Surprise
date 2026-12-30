@@ -12,7 +12,7 @@ export const soundEffects = {
   "firework-finale": { src: "/sounds/firework-finale.wav", volume: .96 },
   "photo-whoosh": { src: "/sounds/photo-whoosh.wav", volume: .25 },
   "memory-insert": { src: "/sounds/memory-insert.wav", volume: .44 },
-  "rail-start": { src: "/sounds/rail-start.wav", volume: .42 },
+  "rail-start": { src: "/sounds/rail-start.wav", volume: .30 },
 } as const;
 export type SoundName = keyof typeof soundEffects;
 

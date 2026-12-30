@@ -31,10 +31,10 @@ export function MemoryCollage({ frame, reducedMotion, failedAssets, loading, onN
   const { scene, elapsed } = frame;
   const railStarted = useRef(false);
   useEffect(() => {
-    if (scene !== "memory-rail" || frame.paused || elapsed < durations.morph || railStarted.current) return;
+    if (scene !== "memory-rail" || frame.paused || railStarted.current) return;
     railStarted.current = true;
-    // One cue when the arranged photos begin travelling; never replay on resume.
-    if (elapsed - durations.morph <= 120) audio?.play("rail-start");
+    // Cue the change from the collage into a row; never replay on resume.
+    if (elapsed <= 120) audio?.play("rail-start");
   }, [audio, scene, elapsed, frame.paused]);
   const whooshed = useRef(new Set<string>());
   useEffect(() => {

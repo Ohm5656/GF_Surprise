@@ -102,14 +102,18 @@ img { max-width: 100%; }
 .memory-card { position: relative; min-height: 440px; color: #453e4b; opacity: 0; transform: translateY(40px); transition: opacity .8s .35s, transform .9s .25s; }
 .is-open .memory-card { opacity: 1; transform: translateY(0); }
 .letter-background { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.letter-content { position: relative; padding: 88px 34px 30px; }
+.letter-content { position: relative; padding: 88px 48px 38px; }
 .letter-content h1 { font-size: clamp(18px, 2vw, 23px); font-weight: 400; text-align: center; margin-bottom: 22px; font-family: "Charm", cursive; color: #5a4765; }
 .letter-content h1 span { color: #a18f87; font-size: 15px; }
 .letter-recipient { font-size: 13px; margin-bottom: 10px; white-space: pre-wrap; }
-.letter-body { min-height: 170px; font-size: 13px; line-height: 2.1; overflow-wrap: anywhere; }
+.letter-body { min-height: 170px; font-size: 16px; line-height: 1.95; color: #55434d; overflow-wrap: anywhere; text-align: left; }
 .letter-signature { font-family: "Charm", cursive; font-size: 16px; text-align: right; margin-top: 15px; white-space: pre-wrap; transition: opacity .7s; }
 .typing-cursor { animation: blink 1s step-end infinite; color: #8a719a; }
-.show-all { font-size: 10px; color: #7d688f; padding: 8px 0; min-height: 44px; }
+.letter-actions { display: flex; justify-content: center; margin-top: 28px; }
+.letter-continue { min-width: 140px; min-height: 48px; padding: 10px 26px; border: 1px solid #b3899c; border-radius: 999px; background: #f7e6eb; color: #714459; font-family: var(--font-handwriting-thai); font-size: 16px; transition: background .2s; }
+.letter-continue:hover { background: #efd4de; }
+.letter-continue:focus-visible { outline-color: #945f7a; }
+.letter-continue span { margin-left: 8px; }
 .photo-next { position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%); animation: fade-up 1s 1.6s both; white-space: nowrap; }
 .finale-actions { text-align: center; animation: fade-up 1s 1s both; }
 .extra-photos { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; padding: 24px 0; }
@@ -143,7 +147,7 @@ img { max-width: 100%; }
   .is-open .memory-photo { top: 65px; width: 40%; }
   .memory-card { min-height: 320px; }
   .letter-content { padding: 63px 24px 27px; }
-  .letter-body { min-height: 150px; font-size: 12px; }
+  .letter-body { min-height: 150px; font-size: 15px; }
   .letter-content h1 { margin-bottom: 18px; }
   .memory-photo figcaption { font-size: 9px; }
 }
