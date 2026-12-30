@@ -2,10 +2,13 @@ import { backgroundMusic, soundEffects, type SoundName } from "@/config/sound-ef
 import { LoopingMusic } from "./looping-music";
 
 type PlayingSound = { name: SoundName; source: AudioBufferSourceNode; gain: GainNode; pan?: StereoPannerNode; typing: boolean; firework: boolean };
+type BrowserAudioSession = { type: string };
 
 /** Only user-provided, pretrimmed effects; sources share the scene's pause state. */
 export class ExperienceAudio {
   private context: AudioContext | null = null;
+  private audioSession: BrowserAudioSession | null = null;
+  private previousSessionType: string | null = null;
   private master: GainNode | null = null;
   private buffers = new Map<SoundName, AudioBuffer>();
   private active = new Set<PlayingSound>();
@@ -28,11 +31,25 @@ export class ExperienceAudio {
   isTypingLoading = () => (["typing-a", "typing-b", "typing-c"] as const).some(name => this.loadingEffects.has(name)) || Boolean(this.context && this.context.state !== "closed" && this.context.currentTime === 0);
   private notify = () => { this.listeners.forEach(listener => listener()); };
 
+  private configurePlaybackSession() {
+    try {
+      const session = (navigator as Navigator & { audioSession?: BrowserAudioSession }).audioSession;
+      if (!session) return;
+      if (this.audioSession !== session) {
+        this.audioSession = session;
+        this.previousSessionType = session.type;
+      }
+      // Safari otherwise treats Web Audio as ambient and follows the silent switch.
+      if (session.type !== "playback") session.type = "playback";
+    } catch { /* This optional API must never prevent ordinary audio playback. */ }
+  }
+
   private ensureContext() {
     if (this.context) return this.context;
     try {
       const Constructor = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!Constructor) throw new Error("Web Audio unavailable");
+      this.configurePlaybackSession();
       this.context = new Constructor({ latencyHint: "interactive" });
       this.context.onstatechange = () => { this.notify(); this.tryStartMusic(); };
       this.master = this.context.createGain(); this.master.gain.value = .8;
@@ -90,6 +107,7 @@ export class ExperienceAudio {
   unlock = () => {
     const context = this.ensureContext();
     if (context && !this.paused) {
+      this.configurePlaybackSession();
       this.resuming = context.state === "running" ? Promise.resolve() : context.resume().then(() => this.tryStartMusic()).catch(() => { /* Retry on the next ordinary interaction. */ });
     }
     void this.prepare();
@@ -103,7 +121,10 @@ export class ExperienceAudio {
     const context = this.context;
     if (!context || context.state === "closed") return;
     if (paused) void context.suspend().catch(() => {});
-    else this.resuming = context.resume().then(() => this.tryStartMusic()).catch(() => {});
+    else {
+      this.configurePlaybackSession();
+      this.resuming = context.resume().then(() => this.tryStartMusic()).catch(() => {});
+    }
   };
 
   setScene = (scene: string) => {
@@ -168,5 +189,9 @@ export class ExperienceAudio {
     this.requests.abort(); this.requests = new AbortController(); this.loadingEffects.clear(); this.musicBuffer = null; this.loadingMusic = null;
     if (context) context.onstatechange = null;
     if (context && context.state !== "closed") void context.close().catch(() => {});
+    try {
+      if (this.audioSession?.type === "playback" && this.previousSessionType !== null && this.previousSessionType !== "playback") this.audioSession.type = this.previousSessionType;
+    } catch { /* Some embedded browsers expose an unusable Audio Session API. */ }
+    this.audioSession = null; this.previousSessionType = null;
   };
 }
