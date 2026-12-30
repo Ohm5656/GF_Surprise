@@ -6,7 +6,7 @@ import { durations, type SceneClock } from "@/lib/scene-clock";
 import { useAudioEffects } from "@/lib/use-experience-audio";
 
 type Particle = { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string; size: number; glitter: boolean; secondary: boolean };
-type Rocket = { x: number; targetX: number; targetY: number; progress: number; duration: number; preset: keyof typeof presets.presets };
+type Rocket = { x: number; targetX: number; targetY: number; progress: number; launchedAt: number; duration: number; preset: keyof typeof presets.presets };
 
 export function Fireworks({ clock, reducedMotion }: { clock: SceneClock; reducedMotion: boolean }) {
   const audio = useAudioEffects();
@@ -74,7 +74,7 @@ export function Fireworks({ clock, reducedMotion }: { clock: SceneClock; reduced
       if (scene === "fireworks") while (cueIndex < presets.cues.length && elapsed >= presets.cues[cueIndex].at) {
         const cue = presets.cues[cueIndex++];
         audio?.play("firework-launch", cue.launchX * 2 - 1);
-        rockets.push({ x: width * cue.launchX, targetX: width * cue.burstX, targetY: height * cue.burstY, progress: 0, duration: cue.burstAt, preset: cue.preset as keyof typeof presets.presets });
+        rockets.push({ x: width * cue.launchX, targetX: width * cue.burstX, targetY: height * cue.burstY, progress: 0, launchedAt: cue.at, duration: cue.burstAt, preset: cue.preset as keyof typeof presets.presets });
       }
       if (quiet && total >= quietAt) { burst(width * (.1 + Math.random() * .8), height * (.16 + Math.random() * .35), Math.random() < .5 ? "cyanPeony" : "goldPalm", true); quietAt = total + (reducedMotion ? 4000 : 2100); }
       const intensity = reducedMotion ? .22 : quiet ? .32 : scene === "puzzle" || scene === "puzzle-complete" || scene === "letter" ? .05 : scene === "greeting" ? Math.max(0, 1 - elapsed / durations.greeting) : 1;
@@ -91,7 +91,7 @@ export function Fireworks({ clock, reducedMotion }: { clock: SceneClock; reduced
       }
       ctx.globalAlpha = intensity;
       for (let i = rockets.length - 1; i >= 0; i--) {
-        const r = rockets[i]; r.progress += frame.delta / r.duration;
+        const r = rockets[i]; r.progress = scene === "fireworks" ? (elapsed - r.launchedAt) / r.duration : r.progress + frame.delta / r.duration;
         const p = Math.min(1, r.progress), x = r.x + (r.targetX - r.x) * p, y = height * .94 + (r.targetY - height * .94) * p;
         if (!reducedMotion) {
           const g = ctx.createLinearGradient(x, y, x, y + 140); g.addColorStop(0, "#ffffff"); g.addColorStop(.15, "#dce9ffa0"); g.addColorStop(1, "#bad9ff00"); ctx.fillStyle = g; ctx.fillRect(x - 1.6, y, 3.2, 140);

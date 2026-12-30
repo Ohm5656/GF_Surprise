@@ -3,19 +3,15 @@ import { observeAudio, soundEvents } from "./audio-observer";
 import { solve } from "./helpers";
 import fireworks from "../src/config/motion/fireworks-presets.json";
 
-test("provided effects decode, follow rocket/burst cues, mute, pause, and distinguish wrong slots from a completed puzzle", async ({ page }) => {
+test.use({ launchOptions: { args: ["--autoplay-policy=no-user-gesture-required"] } });
+
+test("effects autoplay without a sound toggle, type the greeting, follow fireworks, pause, and distinguish puzzle outcomes", async ({ page }) => {
   await observeAudio(page);
   await page.goto("/");
   await expect.poll(() => page.evaluate(() => (window as unknown as { decodedSounds: number }).decodedSounds)).toBe(10);
-  expect(await soundEvents(page)).toHaveLength(0);
-  await page.getByRole("button", { name: "แตะเปิดเสียง", exact: true }).click();
-  await expect(page.getByRole("button", { name: "ปิดเสียง", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /เปิดเสียง|ปิดเสียง/ })).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { resumeAttempts: number }).resumeAttempts)).toBeGreaterThan(0);
   await expect.poll(async () => (await soundEvents(page)).filter(event => event.kind === "typing").length).toBeGreaterThan(0);
-  await page.getByRole("button", { name: "ปิดเสียง", exact: true }).click();
-  const mutedAt = (await soundEvents(page)).length;
-  await page.waitForTimeout(350);
-  expect(await soundEvents(page)).toHaveLength(mutedAt);
-  await page.getByRole("button", { name: "เปิดเสียง", exact: true }).click();
   await expect(page.locator("#intro-heading .handwritten-text")).toHaveAttribute("data-write-progress", "1.000");
   const finishedAt = (await soundEvents(page)).length;
   await page.waitForTimeout(200);
@@ -35,6 +31,13 @@ test("provided effects decode, follow rocket/burst cues, mute, pause, and distin
     expect(Math.abs(bursts[index].elapsed - cue.at - cue.burstAt)).toBeLessThanOrEqual(85);
   });
   expect(bursts.at(-1)!.kind).toBe("finale");
+
+  await expect(page.locator('.celebration-scene .handwritten-text[data-write-progress="1.000"]')).toHaveCount(3);
+  const greetingKeys = (await soundEvents(page)).filter(event => event.kind === "typing" && event.scene === "greeting");
+  expect(greetingKeys.some(event => event.elapsed < 900)).toBe(true);
+  expect(greetingKeys.some(event => event.elapsed >= 1000 && event.elapsed < 1700)).toBe(true);
+  expect(greetingKeys.some(event => event.elapsed >= 1750)).toBe(true);
+  await page.screenshot({ path: `test-results/greeting-with-typing-${test.info().project.name}.png` });
 
   await page.getByRole("button", { name: "เปิดภาพที่ซ่อนอยู่", exact: true }).click();
   await page.locator('[data-piece-id="r1-c1"]').focus(); await page.keyboard.press("Enter");

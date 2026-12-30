@@ -35,6 +35,8 @@ img { max-width: 100%; }
 .new-year-title { font-family: "Allura", cursive; font-weight: 400; font-size: clamp(58px, 11vw, 150px); line-height: 1.22; white-space: nowrap; color: #f4f3ff; text-shadow: 0 0 2px #fff, 0 0 8px #a3a9ff, 0 0 19px #6f75ff, 0 0 45px #6051ff; animation: neon-reveal 1.6s ease-out both; }
 .new-year-number { font-family: "Allura", cursive; color: #f3f1ff; font-size: clamp(55px, 6.5vw, 86px); line-height: 1.15; text-shadow: 0 0 3px #fff, 0 0 12px #a1a3ff, 0 0 30px #7262ff; margin-top: 16px; animation: fade-up 1.2s .8s both; }
 .anniversary-title { margin: 23px 0 25px; color: #e1ddff; font-size: clamp(15px, 2.1vw, 24px); font-family: "Charm", "Allura", cursive; font-weight: 400; text-shadow: 0 0 12px #8978ff; animation: fade-up 1s both; }
+.celebration-scene .new-year-title, .celebration-scene .new-year-number, .celebration-scene .anniversary-title { animation: none; }
+.celebration-scene .anniversary-title .handwritten-text { white-space: normal; }
 .primary-button { padding: 10px 24px; min-height: 44px; background: #635be36b; border: 1px solid #c3b9f8a6; color: #f8f4ff; border-radius: 5px; font-size: 13px; box-shadow: 0 0 18px #796dff20; transition: background .2s; }
 .primary-button:hover:enabled { background: #776be6a6; }
 .celebration-action { opacity: 0; transition: opacity .7s; }
@@ -43,9 +45,6 @@ img { max-width: 100%; }
 .text-button:hover:enabled { opacity: 1; color: #fff0b2; }
 .motion-button { position: fixed; right: 12px; bottom: 10px; width: 44px; height: 44px; color: #c9c8e1; opacity: .38; font-size: 14px; border-radius: 50%; z-index: 10; }
 .motion-button:hover, .motion-button:focus-visible { opacity: 1; background: #18155199; }
-.sound-button { position: fixed; left: 12px; bottom: 10px; z-index: 50; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 8px 14px; border: 1px solid #d4bed44d; border-radius: 999px; color: #eddfec; background: #14152bcc; font-size: 12px; backdrop-filter: blur(8px); }
-.sound-button span { font-size: 18px; color: #edc7c4; }
-.sound-button:hover:enabled { background: #312440e6; border-color: #edc7c4; }
 .fireworks { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; opacity: 0; transition: opacity 1s; }
 .fireworks.is-active { opacity: 1; }
 .fireworks canvas { width: 100%; height: 100%; }

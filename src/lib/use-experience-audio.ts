@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { ExperienceAudio } from "./experience-audio";
 import type { SceneClock } from "./scene-clock";
 
@@ -9,14 +9,12 @@ export const useAudioEffects = () => useContext(ExperienceAudioContext);
 
 export function useExperienceAudio(clock: SceneClock) {
   const [audio] = useState(() => new ExperienceAudio());
-  const state = useSyncExternalStore(audio.subscribe, audio.getSnapshot, audio.getSnapshot);
   useEffect(() => {
-    void audio.prepare();
     const sync = () => { const frame = clock.getSnapshot(); audio.setPaused(frame.paused || document.hidden); audio.setScene(frame.scene); };
-    sync(); const unsubscribe = clock.subscribe(sync);
+    sync(); audio.unlock(); const unsubscribe = clock.subscribe(sync);
     return () => { unsubscribe(); audio.dispose(); };
   }, [audio, clock]);
-  return { audio, ...state };
+  return audio;
 }
 
 /** Emit a short key sample only when a new visible grapheme is actually written. */

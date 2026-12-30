@@ -13,8 +13,8 @@ export async function enterPuzzle(page: Page, capture?: string) {
     }
   }
   await expect(page.getByRole("heading", { name: "Happy New Year", exact: true })).toBeVisible({ timeout: 16000 });
-  await expect(page.locator(".new-year-number")).toHaveText("2027");
-  await expect(page.locator(".anniversary-title")).toHaveText("สุขสันต์วันครบรอบ 2 ปี 2 เดือนนะอ้วนน");
+  await expect(page.locator(".new-year-number .sr-only")).toHaveText("2027");
+  await expect(page.locator(".celebration-scene .anniversary-title .sr-only")).toHaveText("สุขสันต์วันครบรอบ 2 ปี 2 เดือนนะอ้วนน");
   await page.getByRole("button", { name: "เปิดภาพที่ซ่อนอยู่" }).click();
   await expect(page.getByTestId("puzzle-board")).toBeVisible();
 }

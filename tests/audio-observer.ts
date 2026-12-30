@@ -5,8 +5,13 @@ export type AudioEvent = { kind: string; scene: string; elapsed: number; duratio
 /** Observe real decoded Web Audio sources, without replacing playback with a mock. */
 export async function observeAudio(page: Page) {
   await page.addInitScript(() => {
-    const observed = window as unknown as { soundEvents: AudioEvent[]; decodedSounds: number; soundContext: BaseAudioContext | null };
-    observed.soundEvents = []; observed.decodedSounds = 0; observed.soundContext = null;
+    const observed = window as unknown as { soundEvents: AudioEvent[]; decodedSounds: number; soundContext: BaseAudioContext | null; resumeAttempts: number };
+    observed.soundEvents = []; observed.decodedSounds = 0; observed.soundContext = null; observed.resumeAttempts = 0;
+    const resume = AudioContext.prototype.resume;
+    AudioContext.prototype.resume = function () {
+      observed.resumeAttempts++; observed.soundContext = this;
+      return resume.call(this);
+    };
     const decode = AudioContext.prototype.decodeAudioData;
     AudioContext.prototype.decodeAudioData = function (...args) {
       return decode.apply(this, args).then(buffer => { observed.decodedSounds++; return buffer; });

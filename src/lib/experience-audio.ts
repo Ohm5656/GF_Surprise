@@ -1,6 +1,5 @@
 import { soundEffects, type SoundName } from "@/config/sound-effects";
 
-type AudioState = { muted: boolean; unlocked: boolean; unavailable: boolean };
 type PlayingSound = { name: SoundName; source: AudioBufferSourceNode; gain: GainNode; pan?: StereoPannerNode; typing: boolean; firework: boolean };
 
 /** Only user-provided, pretrimmed effects; sources share the scene's pause state. */
@@ -10,22 +9,11 @@ export class ExperienceAudio {
   private buffers = new Map<SoundName, AudioBuffer>();
   private active = new Set<PlayingSound>();
   private preparing: Promise<void> | null = null;
-  private listeners = new Set<() => void>();
-  private state: AudioState = { muted: false, unlocked: false, unavailable: false };
-  private interacted = false;
   private paused = false;
   private scene = "intro";
   private generation = 0;
   private keyIndex = 0;
   private lastKeyAt = -1;
-  getSnapshot = () => this.state;
-  subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
-
-  private update(change: Partial<AudioState>) {
-    this.state = { ...this.state, ...change };
-    this.listeners.forEach(listener => listener());
-  }
-
   private ensureContext() {
     if (this.context) return this.context;
     try {
@@ -38,7 +26,7 @@ export class ExperienceAudio {
       compressor.attack.value = .003; compressor.release.value = .15;
       this.master.connect(compressor); compressor.connect(this.context.destination);
       return this.context;
-    } catch { this.update({ unavailable: true }); return null; }
+    } catch { return null; }
   }
 
   prepare = () => {
@@ -50,26 +38,18 @@ export class ExperienceAudio {
       if (!response.ok) throw new Error(`Sound unavailable: ${name}`);
       const decoded = await context.decodeAudioData(await response.arrayBuffer());
       if (this.context === context) this.buffers.set(name as SoundName, decoded);
-    })).then(() => { if (this.context === context && this.buffers.size === 0) this.update({ unavailable: true }); });
+    })).then(() => undefined);
     return this.preparing;
   };
 
-  // resume() is called synchronously from a trusted pointer/key handler, including iOS.
+  // Try autoplay on mount, and retry synchronously on ordinary pointer/key input
+  // when the browser requires user activation. There is no separate sound toggle.
   unlock = () => {
-    this.interacted = true;
     const context = this.ensureContext();
-    if (context && !this.paused && !this.state.muted) {
-      void context.resume().then(() => {
-        if (context.state === "running" && !this.state.unlocked) this.update({ unlocked: true });
-      }).catch(() => { /* The small sound control remains available to retry. */ });
+    if (context && !this.paused) {
+      void context.resume().catch(() => { /* Retry on the next ordinary interaction. */ });
     }
     void this.prepare();
-  };
-
-  toggleMute = () => {
-    const muted = !this.state.muted;
-    this.update({ muted });
-    if (muted) this.stopAll(); else this.unlock();
   };
 
   setPaused = (paused: boolean) => {
@@ -78,7 +58,7 @@ export class ExperienceAudio {
     const context = this.context;
     if (!context || context.state === "closed") return;
     if (paused) void context.suspend().catch(() => {});
-    else if (this.interacted && !this.state.muted) void context.resume().catch(() => {});
+    else void context.resume().catch(() => {});
   };
 
   setScene = (scene: string) => {
@@ -92,13 +72,13 @@ export class ExperienceAudio {
   };
 
   play = (name: SoundName, pan = 0) => {
-    if (!this.interacted || this.state.muted || this.paused || document.hidden) return;
+    if (this.paused || document.hidden) return;
     const context = this.context;
     if (context?.state === "running" && this.buffers.has(name)) { this.start(name, pan); return; }
     // Allow the first click's chime to finish loading, but never replay stale cues.
     const requestedAt = performance.now(), generation = this.generation;
     void this.prepare().then(() => {
-      if (generation === this.generation && performance.now() - requestedAt < 250 && !this.paused && !this.state.muted && !document.hidden && this.context?.state === "running") this.start(name, pan);
+      if (generation === this.generation && performance.now() - requestedAt < 250 && !this.paused && !document.hidden && this.context?.state === "running") this.start(name, pan);
     });
   };
 
