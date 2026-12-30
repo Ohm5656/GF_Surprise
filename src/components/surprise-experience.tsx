@@ -11,6 +11,7 @@ import memories from "@/config/memory-manifest.json";
 import { RomanceFinale } from "./romance-finale";
 import { HandwrittenText } from "./handwritten-text";
 import { IntroScene } from "./intro-scene";
+import { createLetterWriting, visibleLetterCount } from "@/lib/letter-writing";
 import { useLetterVoice } from "@/lib/use-letter-voice";
 import type { ClockFrame } from "@/lib/scene-clock";
 import { ExperienceAudioContext, useAudioEffects, useExperienceAudio, useTypingSound } from "@/lib/use-experience-audio";
@@ -37,30 +38,30 @@ function Celebration({ onNext, elapsed, reducedMotion }: { onNext: () => void; e
 }
 
 export function TypedLetter({ reducedMotion, text, paused = false, elapsed, onComplete }: { reducedMotion: boolean; text: string; paused?: boolean; elapsed?: number; onComplete?: () => void }) {
-  const graphemes = useMemo(() => typeof Intl.Segmenter === "function"
-    ? Array.from(new Intl.Segmenter("th", { granularity: "grapheme" }).segment(text), (part) => part.segment)
-    : Array.from(text), [text]);
-  const [visible, setVisible] = useState(0);
-  const count = elapsed === undefined ? visible : Math.max(0, Math.floor((elapsed - surprise.timing.letterStartMs) / surprise.timing.typingGraphemeMs));
+  const writing = useMemo(() => createLetterWriting(text, surprise.timing.typingGraphemeMs,
+    text === surprise.letter.paragraphs.join(" ") ? surprise.letter.paragraphs : []), [text]);
+  const graphemes = writing.letters;
+  const [localElapsed, setLocalElapsed] = useState(0);
+  const count = visibleLetterCount(writing.at, (elapsed ?? localElapsed) - surprise.timing.letterStartMs);
   const finished = reducedMotion || count >= graphemes.length;
   useTypingSound(graphemes, Math.min(count, graphemes.length), !reducedMotion && !paused);
   useEffect(() => { if (finished) onComplete?.(); }, [finished, onComplete]);
 
   useEffect(() => {
     if (elapsed !== undefined || finished || paused || graphemes.length === 0) return;
-    let interval: ReturnType<typeof setInterval> | undefined;
-    const start = setTimeout(() => {
-      interval = setInterval(() => {
-        if (!document.hidden) setVisible(count => Math.min(count + 1, graphemes.length));
-      }, surprise.timing.typingGraphemeMs);
-    }, surprise.timing.letterStartMs);
-    return () => { clearTimeout(start); if (interval) clearInterval(interval); };
+    let frame = 0, previous = 0;
+    const tick = (time: number) => {
+      if (!document.hidden && previous) setLocalElapsed(value => value + Math.min(80, time - previous));
+      previous = time; frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
   }, [graphemes, finished, paused, elapsed]);
 
   return <>
     <div className="letter-body" data-testid="letter-body" data-finished={finished} data-visible-count={finished ? graphemes.length : count}>
       <p className="sr-only">{text}</p>
-      <p aria-hidden="true" className="whitespace-pre-wrap">{finished ? text : graphemes.slice(0, count).join("")}{!finished && <span className="typing-cursor">|</span>}</p>
+      <p aria-hidden="true" className="letter-prose">{finished ? text : graphemes.slice(0, count).join("")}{!finished && <span className="typing-cursor">|</span>}</p>
     </div>
     {surprise.letter.signature && <p className="letter-signature" style={{ opacity: finished ? 1 : 0 }}>{surprise.letter.signature}</p>}
   </>;
@@ -84,7 +85,7 @@ function MemoryFinale({ opened, reducedMotion, paused, elapsed, onOpen, onTyping
       <div className="letter-content">
         <h1 id="letter-heading"><span aria-hidden="true">✧ · </span>{surprise.letter.title}<span aria-hidden="true"> · ♡</span></h1>
         {surprise.letter.recipient && <p className="letter-recipient">{surprise.letter.recipient}</p>}
-        {opened && <TypedLetter text={surprise.letter.paragraphs.join("\n\n")} reducedMotion={reducedMotion} paused={paused} elapsed={elapsed} onComplete={onTypingComplete} />}
+        {opened && <TypedLetter text={surprise.letter.paragraphs.join(" ")} reducedMotion={reducedMotion} paused={paused} elapsed={elapsed} onComplete={onTypingComplete} />}
         {opened && canContinue && <div className="letter-actions"><button type="button" className="letter-continue" onClick={onContinue}>ไปต่อ <span aria-hidden="true">→</span></button></div>}
       </div>
     </article>

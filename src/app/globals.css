@@ -107,6 +107,7 @@ img { max-width: 100%; }
 .letter-content h1 span { color: #a18f87; font-size: 15px; }
 .letter-recipient { font-size: 13px; margin-bottom: 10px; white-space: pre-wrap; }
 .letter-body { min-height: 170px; font-size: 16px; line-height: 1.95; color: #55434d; overflow-wrap: anywhere; text-align: left; }
+.letter-prose { margin: 0; text-indent: 3ch; white-space: pre-line; }
 .letter-signature { font-family: "Charm", cursive; font-size: 16px; text-align: right; margin-top: 15px; white-space: pre-wrap; transition: opacity .7s; }
 .typing-cursor { animation: blink 1s step-end infinite; color: #8a719a; }
 .letter-actions { display: flex; justify-content: center; margin-top: 28px; }

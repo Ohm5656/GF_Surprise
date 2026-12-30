@@ -161,7 +161,7 @@ test("opening, outside pieces, assembled photo, all 16 memories, letter and repl
   await assertNoOverflow(page);
   await expect(page.getByRole('button',{name:'แสดงข้อความทั้งหมด'})).toHaveCount(0);
   await expect(page.getByRole('button',{name:'ไปต่อ',exact:true})).toHaveCount(0);
-  await expect(page.locator('.experience')).toHaveAttribute('data-scene','book-complete-hold',{timeout:30000});
+  await expect(page.locator('.experience')).toHaveAttribute('data-scene','book-complete-hold',{timeout:45000});
   await expect(page.getByTestId('letter-body').locator('[aria-hidden="true"]')).toContainText('โอห์มรักเค้กเค้กนะ ❤️');
   expect((await soundEvents(page)).some(event => event.kind === "typing" && event.scene === "letter")).toBe(true);
   await page.getByRole('button',{name:'หยุดแอนิเมชัน'}).click();
