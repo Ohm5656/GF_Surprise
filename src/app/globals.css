@@ -227,7 +227,7 @@ img { max-width: 100%; }
 .rose-petal { position: absolute; display: block; background: url('/interaction/rose-petal-sprite.png') 0 0 / 200% 200%; pointer-events: none; }
 .monthly-stage { position: absolute; inset: 0; z-index: 1; perspective: 1000px; --featured-width: min(420px, 70vw, 59svh); --pinned-width: min(200px, 18vw, 23svh); }
 .monthly-board-heading { position: absolute; top: 4svh; left: 0; width: 100%; display: flex; gap: 18px; align-items: center; justify-content: center; color: #eed8b8; }
-.monthly-board-heading h1 { margin: 0; font-family: var(--font-handwriting-thai); font-weight: 500; font-size: clamp(22px, 2.8vw, 34px); line-height: 1.6; text-shadow: 0 2px 16px #d3a4cb33; }
+.monthly-board-heading h1 { margin: 0; font-family: 'Allura', cursive; font-weight: 400; font-size: clamp(36px, 4vw, 52px); line-height: 1.2; white-space: nowrap; text-shadow: 0 2px 16px #d3a4cb33; }
 .monthly-board-heading > span { font-size: 18px; color: #d3ae8c; }
 .monthly-group { position: absolute; --slot-x: calc(18.5% + var(--column) * 21%); --slot-y: calc(26% + var(--row) * 26%); text-align: center; will-change: left, top, width, transform; }
 .monthly-card { container-type: inline-size; position: relative; margin: 0; padding: 3% 3% 0; width: 100%; background: #fffaf0; box-shadow: 0 20px 55px #0008, inset 0 0 0 1px #f5dec7; color: #795465; transform-origin: center; }
