@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { enterPuzzle, solve, assertNoOverflow, dragPiece } from "./helpers";
 import { observeAudio, soundEvents, soundStops } from "./audio-observer";
+import montage from "../src/config/motion/letter-memory-finale.json";
 test.use({ video: "on" });
 
 test("opening, outside pieces, assembled photo, all 16 memories, letter and replay", async ({ page, context }, testInfo) => {
@@ -181,16 +182,29 @@ test("opening, outside pieces, assembled photo, all 16 memories, letter and repl
     await expect(group.locator('figcaption')).toContainText(['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'][month-1]);
     await expect(page.locator('.monthly-group[data-state="pinned"]')).toHaveCount(month-1);
     await expect.poll(() => group.locator('img').evaluateAll(images=>images.every(image=>(image as HTMLImageElement).naturalWidth>0))).toBe(true);
-    if ([1,2,12].includes(month)) await page.screenshot({path:`test-results/${name}-month-${month}.png`});
     if (month===6) {
       await page.getByRole('button',{name:'หยุดแอนิเมชัน'}).click();
       const position = await group.getAttribute('style');
+      const inserting = await group.locator('img').getAttribute('style');
+      const cameras = (await soundEvents(page)).filter(event=>event.kind==='camera').length;
       await page.waitForTimeout(500);
       await expect(group).toHaveAttribute('style',position!);
+      await expect(group.locator('img')).toHaveAttribute('style',inserting!);
+      expect((await soundEvents(page)).filter(event=>event.kind==='camera')).toHaveLength(cameras);
       await page.getByRole('button',{name:'เล่นแอนิเมชัน'}).click();
     }
+    await expect(group.locator('.monthly-photo-slot')).toHaveAttribute('data-insert-progress','1.000');
+    expect((await soundEvents(page)).filter(event=>event.kind==='camera')).toHaveLength(month);
+    if ([1,2,12].includes(month)) await page.screenshot({path:`test-results/${name}-month-${month}.png`});
   }
   expect(monthlyIds.size).toBe(12);
+  const cameras = (await soundEvents(page)).filter(event=>event.kind==='camera');
+  let insertStart = montage.entry.transitionToMonthOneMs;
+  montage.monthlyMontage.months.forEach((month,index)=>{
+    const cameraCue = insertStart + montage.monthlyMontage.insertion.slideDelayMs + montage.monthlyMontage.insertion.slideMs - montage.monthlyMontage.insertion.cameraLeadMs;
+    expect(Math.abs(cameras[index].elapsed-cameraCue)).toBeLessThanOrEqual(120);
+    insertStart += month.entranceMs + month.dwellMs + month.transitionMs;
+  });
   await expect(page.locator('.monthly-group[data-state="pinned"]')).toHaveCount(12);
   await assertNoOverflow(page);
   await page.screenshot({path:`test-results/${name}-monthly-board.png`});

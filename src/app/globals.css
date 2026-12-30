@@ -232,6 +232,10 @@ img { max-width: 100%; }
 .monthly-group { position: absolute; --slot-x: calc(18.5% + var(--column) * 21%); --slot-y: calc(26% + var(--row) * 26%); text-align: center; will-change: left, top, width, transform; }
 .monthly-card { container-type: inline-size; position: relative; margin: 0; padding: 3% 3% 0; width: 100%; background: #fffaf0; box-shadow: 0 20px 55px #0008, inset 0 0 0 1px #f5dec7; color: #795465; transform-origin: center; }
 .monthly-card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #eee6db; }
+.monthly-photo-slot { position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; isolation: isolate; background: linear-gradient(155deg, #e9e0d4, #f3ebdf); }
+.monthly-photo-slot img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; transform-origin: 50% 0; }
+.monthly-photo-slot::after { content: ''; position: absolute; inset: 0; z-index: 2; box-shadow: inset 0 2px 4px #493a3020; pointer-events: none; }
+.monthly-insert-flash { position: absolute; inset: 0; z-index: 1; background: linear-gradient(120deg, #fffef3, #fff8efb3 45%, #f9e9f280); pointer-events: none; }
 .monthly-card figcaption { display: flex; align-items: center; justify-content: center; gap: .5em; min-height: 2.3em; margin: 0; font-family: 'Charm', 'Noto Sans Thai', cursive; font-weight: 400; font-size: clamp(12px, 9cqw, 32px); line-height: 1.8; white-space: nowrap; }
 .monthly-caption-heart { font-family: 'Noto Sans Thai', sans-serif; font-size: .65em; color: #bd8392; }
 .monthly-tape { position: absolute; z-index: 2; left: 50%; top: -5%; width: 36%; height: 13%; background: repeating-linear-gradient(90deg, #e9c5baaa 0 4px, #f4d6cbaa 4px 8px); box-shadow: 0 1px 3px #492f3926; clip-path: polygon(2% 0, 98% 0, 100% 15%, 98% 30%, 100% 50%, 98% 70%, 100% 90%, 98% 100%, 2% 100%, 0 85%, 2% 65%, 0 45%, 2% 25%, 0 10%); }

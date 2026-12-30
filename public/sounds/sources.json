@@ -108,5 +108,15 @@
     "durationSeconds": 0.44,
     "limitedPeakDb": -2.7,
     "normalizationDb": -4
+  },
+  {
+    "file": "memory-insert.wav",
+    "source": "alexis_gaming_cam-camera-appareil-photo-prise-shot-346097.mp3",
+    "startSeconds": 0.17,
+    "endSeconds": 0.94,
+    "fadeOutSeconds": 0.06,
+    "durationSeconds": 0.77,
+    "limitedPeakDb": -2.77,
+    "normalizationDb": -4
   }
 ]

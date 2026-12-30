@@ -27,13 +27,27 @@ test("monthly Polaroids keep their photo and Thai caption while travelling into 
   };
   let start = config.entry.transitionToMonthOneMs;
   for (const [index, month] of config.monthlyMontage.months.entries()) {
+    await render(start + 100);
+    const frame = page.locator('.monthly-group[data-current="true"]');
+    const original = await frame.locator("figure").elementHandle();
+    await expect(frame.locator('.monthly-photo-slot')).toHaveAttribute('data-insert-progress', '0.000');
+    const hiddenY = await frame.locator('img').evaluate(node => new DOMMatrix(getComputedStyle(node).transform).m42);
+    expect(hiddenY).toBeLessThan(0);
+    await render(start + config.monthlyMontage.insertion.slideDelayMs + config.monthlyMontage.insertion.slideMs * .4);
+    await expect(frame).toHaveAttribute('data-state', 'inserting');
+    await expect(frame.locator('.monthly-photo-slot')).toHaveAttribute('data-insert-progress', '0.400');
+    const insertingY = await frame.locator('img').evaluate(node => new DOMMatrix(getComputedStyle(node).transform).m42);
+    expect(insertingY).toBeGreaterThan(hiddenY); expect(insertingY).toBeLessThan(0);
+    expect(await original!.evaluate(node => node.isConnected)).toBe(true);
+    if (index === 1) await page.screenshot({ path: `test-results/${testInfo.project.name}-memory-inserting.png` });
     await render(start + month.entranceMs);
     const current = page.locator('.monthly-group[data-current="true"]');
     await expect(current).toHaveAttribute("data-month", String(month.month));
     await expect(current.locator("img")).toHaveCount(1);
     await expect(current.locator("figcaption")).toContainText(month.label);
     await expect(page.locator('.monthly-group[data-state="pinned"]')).toHaveCount(index);
-    const original = await current.locator("figure").elementHandle();
+    await expect(current.locator('.monthly-photo-slot')).toHaveAttribute('data-insert-progress', '1.000');
+    await expect(current.locator('img')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
     const featured = await current.boundingBox();
     await render(start + month.entranceMs + month.dwellMs + month.transitionMs / 2);
     await expect(current).toHaveAttribute("data-state", "pinning");

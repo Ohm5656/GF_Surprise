@@ -10,7 +10,7 @@ test.use({ launchOptions: { args: ["--autoplay-policy=no-user-gesture-required"]
 test("effects autoplay without a sound toggle, type the greeting, follow fireworks, pause, and distinguish puzzle outcomes", async ({ page }) => {
   await observeAudio(page);
   await page.goto("/");
-  await expect.poll(() => page.evaluate(() => (window as unknown as { decodedSounds: number }).decodedSounds)).toBe(11);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { decodedSounds: number }).decodedSounds)).toBe(12);
   await expect(page.getByRole("button", { name: /เปิดเสียง|ปิดเสียง/ })).toHaveCount(0);
   await expect.poll(async () => (await soundEvents(page)).filter(event => event.kind === "typing").length).toBeGreaterThan(0);
   await expect(page.locator("#intro-heading .handwritten-text")).toHaveAttribute("data-write-progress", "1.000");

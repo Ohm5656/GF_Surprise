@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import config from "@/config/motion/letter-memory-finale.json";
 import manifest from "@/config/memory-manifest.json";
 import { type ClockFrame } from "@/lib/scene-clock";
 import { HandwrittenText } from "./handwritten-text";
+import { useAudioEffects } from "@/lib/use-experience-audio";
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const heartPath = "M500 785C440 730 152 510 149 314C148 180 280 118 392 187C448 220 480 267 500 307C520 267 552 220 608 187C720 118 852 180 851 314C848 510 560 730 500 785Z";
@@ -12,6 +13,8 @@ const monthLength = (month: typeof config.monthlyMontage.months[number]) => mont
 const tilts = [-7, 4, -3, 7, 5, -5, 6, -4, -6, 3, -4, 6];
 
 export function RomanceFinale({ frame, reducedMotion, onReplay }: { frame: ClockFrame; reducedMotion: boolean; onReplay: () => void }) {
+  const audio = useAudioEffects();
+  const inserted = useRef(new Set<number>());
   const [errors, setErrors] = useState<string[]>([]);
   const { scene, elapsed, total } = frame;
   const monthly = scene === "monthly-memory", darkening = scene === "finale-darken";
@@ -24,25 +27,28 @@ export function RomanceFinale({ frame, reducedMotion, onReplay }: { frame: Clock
   const heart = scene === "finale-heart" ? clamp(elapsed / config.ending.heartDrawMs) : scene === "finale-hold" ? 1 : 0;
   const text = scene === "finale-heart" ? clamp((elapsed - config.ending.heartDrawMs - config.ending.textStartAfterHeartMs) / config.ending.textRevealMs) : scene === "finale-hold" ? 1 : 0;
   const bookProgress = clamp(elapsed / config.entry.transitionToMonthOneMs);
+  const insertion = config.monthlyMontage.insertion;
+  const seatedAt = insertion.slideDelayMs + insertion.slideMs;
+  const shutterAt = seatedAt - insertion.cameraLeadMs;
+  useEffect(() => {
+    if (!monthly || reducedMotion || frame.paused || elapsed < config.entry.transitionToMonthOneMs || local < shutterAt || inserted.current.has(month.month)) return;
+    inserted.current.add(month.month);
+    if (local - shutterAt <= 120) audio?.play("memory-insert");
+  }, [audio, monthly, reducedMotion, frame.paused, elapsed, local, shutterAt, month.month]);
 
   function renderMonth(which: number) {
     const item = config.monthlyMontage.months[which];
     const previous = which < index || !monthly;
     const p = previous ? 1 : clamp(local / item.entranceMs);
-    const ease = 1 - (1 - p) ** 3, remaining = 1 - ease;
+    const frameEase = previous || reducedMotion ? 1 : 1 - (1 - clamp(local / insertion.frameMs)) ** 3;
+    const printing = previous || reducedMotion ? 1 : clamp((local - insertion.slideDelayMs) / insertion.slideMs);
+    const printed = 1 - (1 - printing) ** 3;
+    const seatPress = previous || reducedMotion ? 0 : Math.sin(clamp((local - seatedAt) / 90) * Math.PI) * .012;
+    const flash = previous || reducedMotion || local < seatedAt ? 0 : Math.max(0, 1 - (local - seatedAt) / insertion.flashMs) * .28;
     const pin = previous ? 1 : clamp((local - item.entranceMs - item.dwellMs) / item.transitionMs);
     const travel = pin * pin * (3 - 2 * pin);
     const pinned = pin === 1;
-    const state = pinned ? "pinned" : pin > 0 ? "pinning" : p < 1 ? "entering" : "showing";
-    let x = 0, y = 70 * remaining, rotation = -5 * remaining;
-    switch (item.transitionStyle) {
-      case "satin-slide": x = 150 * remaining; y = 15 * remaining; rotation = 5 * remaining; break;
-      case "rose-whirl": x = Math.sin(p * Math.PI) * 45; y = 35 * remaining; rotation = -18 * remaining; break;
-      case "focus-pull": y = 0; rotation = 0; break;
-      case "diagonal-sweep": x = -110 * remaining; y = 80 * remaining; rotation = -9 * remaining; break;
-      case "soft-orbit": x = Math.cos(p * Math.PI) * 65 * remaining; y = Math.sin(p * Math.PI) * 45 * remaining; rotation = 7 * remaining; break;
-      case "light-leak": x = -45 * remaining; y = 0; rotation = 3 * remaining; break;
-    }
+    const state = pinned ? "pinned" : pin > 0 ? "pinning" : reducedMotion ? "showing" : p < 1 ? local < insertion.slideDelayMs ? "entering" : "inserting" : "showing";
     // One mounted card travels from the foreground to its permanent board slot.
     // All movement follows SceneClock, so pause/hidden-tab handling freezes the tape too.
     const placement = reducedMotion ? (pinned ? 1 : 0) : travel;
@@ -52,15 +58,17 @@ export function RomanceFinale({ frame, reducedMotion, onReplay }: { frame: Clock
         left: `calc(50% * ${1 - placement} + var(--slot-x) * ${placement})`,
         top: `calc(49% * ${1 - placement} + var(--slot-y) * ${placement})`,
         width: `calc(var(--featured-width) * ${1 - placement} + var(--pinned-width) * ${placement})`,
-        opacity: previous || reducedMotion ? 1 : p, zIndex: pinned ? which + 1 : 20,
-        transform: `translate(-50%, -50%) translate(${reducedMotion ? 0 : x * (1 - travel)}px, ${reducedMotion ? 0 : y * (1 - travel) - Math.sin(pin * Math.PI) * 35}px)`,
-        filter: reducedMotion ? "none" : `blur(${item.transitionStyle === "focus-pull" ? remaining * 8 : 0}px)` } as CSSProperties}>
+        opacity: previous || reducedMotion ? 1 : frameEase, zIndex: pinned ? which + 1 : 20,
+        transform: `translate(-50%, -50%) translateY(${reducedMotion ? 0 : 18 * (1 - frameEase) - Math.sin(pin * Math.PI) * 35}px)` } as CSSProperties}>
         {item.photoIds.map(id => {
           const photo = manifest.cards.find(card => card.id === id)!;
-          return <figure className="monthly-card" key={id} data-photo-id={id} style={{ transform: reducedMotion ? "none" : `perspective(900px) rotate(${rotation * (1 - travel) - 2 * (1 - travel) + tilts[which] * travel}deg) rotateX(${-Math.sin(pin * Math.PI) * 10}deg) scale(${(.9 + ease * .1) * (1 - press)})` }}>
+          return <figure className="monthly-card" key={id} data-photo-id={id} style={{ transform: reducedMotion ? "none" : `perspective(900px) rotate(${-2 * (1 - travel) + tilts[which] * travel}deg) rotateX(${-Math.sin(pin * Math.PI) * 10}deg) scale(${(.96 + frameEase * .04) * (1 - press - seatPress)})` }}>
             <span className="monthly-tape" aria-hidden="true" style={{ opacity: clamp((pin - .72) / .28), transform: `translateX(-50%) rotate(-7deg) scaleY(${.6 + clamp((pin - .72) / .28) * .4})` }} />
-            <img src={photo.src} alt={`ภาพความทรงจำเดือน${item.label}`} style={{ objectPosition: photo.focalPoint }} draggable={false}
+            <div className="monthly-photo-slot" data-insert-progress={printing.toFixed(3)}>
+            <img src={photo.src} alt={`ภาพความทรงจำเดือน${item.label}`} style={{ objectPosition: photo.focalPoint, transform: reducedMotion ? "none" : `translateY(${-105 * (1 - printed)}%) rotate(${-2 * (1 - printed)}deg)`, filter: printing < 1 ? "drop-shadow(0 6px 5px #42333935)" : "none" }} draggable={false}
               onError={() => setErrors(current => current.includes(id) ? current : [...current, id])} />
+            <span className="monthly-insert-flash" aria-hidden="true" style={{ opacity: flash }} />
+            </div>
             {errors.includes(id) && <span className="monthly-image-error">โหลดภาพไม่สำเร็จ</span>}
             <figcaption><span className="monthly-caption-heart" aria-hidden="true">♡</span>{item.label}<span className="monthly-caption-heart" aria-hidden="true">♡</span></figcaption>
           </figure>;

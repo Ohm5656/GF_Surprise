@@ -18,7 +18,7 @@ test("when autoplay is blocked, the normal opening button unlocks sound without 
   });
   await observeAudio(page);
   await page.goto("/");
-  await expect.poll(() => page.evaluate(() => (window as unknown as { decodedSounds: number }).decodedSounds)).toBe(11);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { decodedSounds: number }).decodedSounds)).toBe(12);
   await expect.poll(() => page.evaluate(() => (window as unknown as { resumeAttempts: number }).resumeAttempts)).toBeGreaterThan(0);
   await expect(page.getByRole("button", { name: /เปิดเสียง|ปิดเสียง/ })).toHaveCount(0);
   expect(await soundEvents(page)).toHaveLength(0);
@@ -40,4 +40,23 @@ test("unavailable audio still allows the existing opening button to continue", a
   await page.getByRole("button", { name: "เปิดเซอร์ไพรส์", exact: true }).click();
   await expect(page.locator(".experience")).toHaveAttribute("data-scene", "spark", { timeout: 5000 });
   await expect(page.getByRole("button", { name: /เปิดเสียง|ปิดเสียง/ })).toHaveCount(0);
+});
+
+test("intro waits for a warming audio clock before writing all ten audible letters", async ({ page }) => {
+  await page.addInitScript(() => {
+    const NativeAudioContext = window.AudioContext;
+    const state = window as unknown as { audioClockReady: boolean };
+    state.audioClockReady = false;
+    window.AudioContext = class extends NativeAudioContext {
+      get currentTime() { return state.audioClockReady ? super.currentTime : 0; }
+    };
+  });
+  await observeAudio(page); await page.goto("/");
+  await expect.poll(() => page.evaluate(() => (window as unknown as { decodedSounds: number }).decodedSounds)).toBe(12);
+  await page.waitForTimeout(250);
+  expect((await soundEvents(page)).filter(event => event.kind === "typing")).toHaveLength(0);
+  await expect(page.locator("#intro-heading .handwritten-text")).toHaveAttribute("data-write-progress", "1.000");
+  await page.evaluate(() => { (window as unknown as { audioClockReady: boolean }).audioClockReady = true; });
+  await expect.poll(async () => (await soundEvents(page)).filter(event => event.kind === "typing" && event.scene === "intro").length).toBe(10);
+  await expect(page.locator("#intro-heading .handwritten-text")).toHaveAttribute("data-write-progress", "1.000");
 });

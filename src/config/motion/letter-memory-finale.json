@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "unit": "milliseconds",
   "entry": {
     "trigger": "book typing complete AND voice narration ended if a voice track is present; otherwise book typing complete",
@@ -30,11 +30,11 @@
           "/memory/month-01-a.webp"
         ],
         "dwellMs": 2200,
-        "entranceMs": 650,
+        "entranceMs": 850,
         "transitionMs": 1000,
-        "transitionStyle": "page-lift",
+        "transitionStyle": "memory-insert",
         "label": "มกราคม",
-        "layout": "one large Polaroid, then shrink and tape into its chronological scrapbook slot"
+        "layout": "slide the memory into its Polaroid frame, seat with camera shutter, then tape onto the board"
       },
       {
         "month": 2,
@@ -45,11 +45,11 @@
           "/memory/month-02-a.webp"
         ],
         "dwellMs": 2200,
-        "entranceMs": 650,
+        "entranceMs": 850,
         "transitionMs": 1000,
-        "transitionStyle": "satin-slide",
+        "transitionStyle": "memory-insert",
         "label": "กุมภาพันธ์",
-        "layout": "one large Polaroid, then shrink and tape into its chronological scrapbook slot"
+        "layout": "slide the memory into its Polaroid frame, seat with camera shutter, then tape onto the board"
       },
       {
         "month": 3,
@@ -60,11 +60,11 @@
           "/memory/month-03-a.webp"
         ],
         "dwellMs": 2200,
-        "entranceMs": 650,
+        "entranceMs": 850,
         "transitionMs": 1000,
-        "transitionStyle": "rose-whirl",
+        "transitionStyle": "memory-insert",
         "label": "มีนาคม",
-        "layout": "one large Polaroid, then shrink and tape into its chronological scrapbook slot"
+        "layout": "slide the memory into its Polaroid frame, seat with camera shutter, then tape onto the board"
       },
       {
         "month": 4,
@@ -75,11 +75,11 @@
           "/memory/month-04-a.webp"
         ],
         "dwellMs": 2200,
-        "entranceMs": 650,
+        "entranceMs": 850,
         "transitionMs": 1000,
-        "transitionStyle": "focus-pull",
+        "transitionStyle": "memory-insert",
         "label": "เมษายน",
-        "layout": "one large Polaroid, then shrink and tape into its chronological scrapbook slot"
+        "layout": "slide the memory into its Polaroid frame, seat with camera shutter, then tape onto the board"
       },
       {
         "month": 5,
@@ -90,11 +90,11 @@
           "/memory/month-05-a.webp"
         ],
         "dwellMs": 2200,
-        "entranceMs": 650,
+        "entranceMs": 850,
         "transitionMs": 1000,
-        "transitionStyle": "diagonal-sweep",
+        "transitionStyle": "memory-insert",
         "label": "พฤษภาคม",
-        "layout": "one large Polaroid, then shrink and tape into its chronological scrapbook slot"
+        "layout": "slide the memory into its Polaroid frame, seat with camera shutter, then tape onto the board"
       },
       {
         "month": 6,
@@ -105,11 +105,11 @@
           "/memory/month-06-a.webp"
         ],
         "dwellMs": 2200,
-        "entranceMs": 650,
+        "entranceMs": 850,
         "transitionMs": 1000,
-        "transitionStyle": "soft-orbit",
+        "transitionStyle": "memory-insert",
         "label": "มิถุนายน",
-        "layout": "one large Polaroid, then shrink and tape into its chronological scrapbook slot"
+        "layout": "slide the memory into its Polaroid frame, seat with camera shutter, then tape onto the board"
       },
       {
         "month": 7,
@@ -120,11 +120,11 @@
           "/memory/month-07-a.webp"
         ],
         "dwellMs": 2200,
-        "entranceMs": 650,
+        "entranceMs": 850,
         "transitionMs": 1000,
-        "transitionStyle": "light-leak",
+        "transitionStyle": "memory-insert",
         "label": "กรกฎาคม",
-        "layout": "one large Polaroid, then shrink and tape into its chronological scrapbook slot"
+        "layout": "slide the memory into its Polaroid frame, seat with camera shutter, then tape onto the board"
       },
       {
         "month": 8,
@@ -135,11 +135,11 @@
           "/memory/month-08-a.webp"
         ],
         "dwellMs": 2200,
-        "entranceMs": 650,
+        "entranceMs": 850,
         "transitionMs": 1000,
-        "transitionStyle": "page-lift",
+        "transitionStyle": "memory-insert",
         "label": "สิงหาคม",
-        "layout": "one large Polaroid, then shrink and tape into its chronological scrapbook slot"
+        "layout": "slide the memory into its Polaroid frame, seat with camera shutter, then tape onto the board"
       },
       {
         "month": 9,
@@ -150,11 +150,11 @@
           "/memory/month-09-a.webp"
         ],
         "dwellMs": 2200,
-        "entranceMs": 650,
+        "entranceMs": 850,
         "transitionMs": 1000,
-        "transitionStyle": "rose-whirl",
+        "transitionStyle": "memory-insert",
         "label": "กันยายน",
-        "layout": "one large Polaroid, then shrink and tape into its chronological scrapbook slot"
+        "layout": "slide the memory into its Polaroid frame, seat with camera shutter, then tape onto the board"
       },
       {
         "month": 10,
@@ -165,11 +165,11 @@
           "/memory/month-10-a.webp"
         ],
         "dwellMs": 2200,
-        "entranceMs": 650,
+        "entranceMs": 850,
         "transitionMs": 1000,
-        "transitionStyle": "focus-pull",
+        "transitionStyle": "memory-insert",
         "label": "ตุลาคม",
-        "layout": "one large Polaroid, then shrink and tape into its chronological scrapbook slot"
+        "layout": "slide the memory into its Polaroid frame, seat with camera shutter, then tape onto the board"
       },
       {
         "month": 11,
@@ -180,11 +180,11 @@
           "/memory/month-11-a.webp"
         ],
         "dwellMs": 2200,
-        "entranceMs": 650,
+        "entranceMs": 850,
         "transitionMs": 1000,
-        "transitionStyle": "satin-slide",
+        "transitionStyle": "memory-insert",
         "label": "พฤศจิกายน",
-        "layout": "one large Polaroid, then shrink and tape into its chronological scrapbook slot"
+        "layout": "slide the memory into its Polaroid frame, seat with camera shutter, then tape onto the board"
       },
       {
         "month": 12,
@@ -195,13 +195,20 @@
           "/memory/month-12-a.webp"
         ],
         "dwellMs": 2200,
-        "entranceMs": 650,
+        "entranceMs": 850,
         "transitionMs": 1000,
-        "transitionStyle": "soft-orbit",
+        "transitionStyle": "memory-insert",
         "label": "ธันวาคม",
-        "layout": "one large Polaroid, then shrink and tape into its chronological scrapbook slot"
+        "layout": "slide the memory into its Polaroid frame, seat with camera shutter, then tape onto the board"
       }
-    ]
+    ],
+    "insertion": {
+      "frameMs": 160,
+      "slideDelayMs": 160,
+      "slideMs": 600,
+      "cameraLeadMs": 220,
+      "flashMs": 180
+    }
   },
   "ending": {
     "after": "month 12 is taped down and the complete twelve-month scrapbook has been held",

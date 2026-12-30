@@ -21,7 +21,7 @@ export async function observeAudio(page: Page) {
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...args) {
       const duration = Math.round((this.buffer?.duration ?? 0) * 1000);
-      const kinds: Record<number, string> = { 85: "typing", 440: "whoosh", 500: "ui", 1060: "mistake", 1020: "complete", 260: "launch", 1140: "burst", 1370: "finale" };
+      const kinds: Record<number, string> = { 85: "typing", 440: "whoosh", 500: "ui", 770: "camera", 1060: "mistake", 1020: "complete", 260: "launch", 1140: "burst", 1370: "finale" };
       const root = document.querySelector(".experience");
       observed.soundContext = this.context;
       const kind = duration > 100000 ? "music" : kinds[duration] ?? "unknown";
