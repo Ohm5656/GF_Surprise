@@ -1,0 +1,102 @@
+[
+  {
+    "file": "typing-a.wav",
+    "source": "u_e4z0l99adk-typing-sound-359867.mp3",
+    "startSeconds": 2.448,
+    "endSeconds": 2.533,
+    "fadeOutSeconds": 0.008,
+    "durationSeconds": 0.08498866213151927,
+    "limitedPeakDb": -3.53,
+    "normalizationDb": -4
+  },
+  {
+    "file": "typing-b.wav",
+    "source": "u_e4z0l99adk-typing-sound-359867.mp3",
+    "startSeconds": 3.485,
+    "endSeconds": 3.57,
+    "fadeOutSeconds": 0.008,
+    "durationSeconds": 0.08498866213151927,
+    "limitedPeakDb": -6.27,
+    "normalizationDb": -4
+  },
+  {
+    "file": "typing-c.wav",
+    "source": "u_e4z0l99adk-typing-sound-359867.mp3",
+    "startSeconds": 4.265,
+    "endSeconds": 4.35,
+    "fadeOutSeconds": 0.008,
+    "durationSeconds": 0.08498866213151927,
+    "limitedPeakDb": -5.75,
+    "normalizationDb": -4
+  },
+  {
+    "file": "ui-open.wav",
+    "source": "chisper-ui-modal-open-chime-634807.mp3",
+    "startSeconds": 0.015,
+    "endSeconds": 0.515,
+    "fadeOutSeconds": 0.045,
+    "durationSeconds": 0.5,
+    "limitedPeakDb": -6.09,
+    "normalizationDb": -4
+  },
+  {
+    "file": "mistake.wav",
+    "source": "lesiakower-error-mistake-sound-effect-incorrect-answer-437420.mp3",
+    "startSeconds": 0.018,
+    "endSeconds": 1.078,
+    "fadeOutSeconds": 0.08,
+    "durationSeconds": 1.06,
+    "limitedPeakDb": 0.8,
+    "normalizationDb": -4
+  },
+  {
+    "file": "puzzle-complete.wav",
+    "source": "dragon-studio-correct-472358 (1).mp3",
+    "startSeconds": 0.015,
+    "endSeconds": 1.035,
+    "fadeOutSeconds": 0.09,
+    "durationSeconds": 1.02,
+    "limitedPeakDb": 0.97,
+    "normalizationDb": -4
+  },
+  {
+    "file": "firework-launch.wav",
+    "source": "tommylynn-cake-firework-and-mortars-1-371028.mp3",
+    "startSeconds": 0.095,
+    "endSeconds": 0.355,
+    "fadeOutSeconds": 0.055,
+    "durationSeconds": 0.26,
+    "limitedPeakDb": -0.66,
+    "normalizationDb": -4
+  },
+  {
+    "file": "firework-burst-a.wav",
+    "source": "firework.mp4",
+    "startSeconds": 0.31,
+    "endSeconds": 1.45,
+    "fadeOutSeconds": 0.16,
+    "durationSeconds": 1.14,
+    "limitedPeakDb": 1.06,
+    "normalizationDb": -4
+  },
+  {
+    "file": "firework-burst-b.wav",
+    "source": "tommylynn-cake-firework-and-mortars-1-371028.mp3",
+    "startSeconds": 5.71,
+    "endSeconds": 6.85,
+    "fadeOutSeconds": 0.18,
+    "durationSeconds": 1.14,
+    "limitedPeakDb": 0.88,
+    "normalizationDb": -4
+  },
+  {
+    "file": "firework-finale.wav",
+    "source": "tommylynn-cake-firework-and-mortars-1-371028.mp3",
+    "startSeconds": 12.48,
+    "endSeconds": 13.85,
+    "fadeOutSeconds": 0.22,
+    "durationSeconds": 1.37,
+    "limitedPeakDb": 1.04,
+    "normalizationDb": -4
+  }
+]

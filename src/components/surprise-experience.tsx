@@ -13,6 +13,7 @@ import { HandwrittenText } from "./handwritten-text";
 import romance from "@/config/motion/letter-memory-finale.json";
 import { useLetterVoice } from "@/lib/use-letter-voice";
 import type { ClockFrame } from "@/lib/scene-clock";
+import { ExperienceAudioContext, useExperienceAudio, useTypingSound } from "@/lib/use-experience-audio";
 
 const motionQuery = "(prefers-reduced-motion: reduce)";
 const subscribeMotion = (callback: () => void) => {
@@ -39,6 +40,7 @@ export function TypedLetter({ reducedMotion, text, paused = false, elapsed, onCo
   const [showAll, setShowAll] = useState(false);
   const count = elapsed === undefined ? visible : Math.max(0, Math.floor((elapsed - surprise.timing.letterStartMs) / surprise.timing.typingGraphemeMs));
   const finished = reducedMotion || showAll || count >= graphemes.length;
+  useTypingSound(graphemes, Math.min(count, graphemes.length), !reducedMotion && !showAll && !paused);
   useEffect(() => { if (finished) onComplete?.(); }, [finished, onComplete]);
 
   useEffect(() => {
@@ -53,7 +55,7 @@ export function TypedLetter({ reducedMotion, text, paused = false, elapsed, onCo
   }, [graphemes, finished, paused, elapsed]);
 
   return <>
-    <div className="letter-body" data-testid="letter-body" data-finished={finished}>
+    <div className="letter-body" data-testid="letter-body" data-finished={finished} data-visible-count={finished ? graphemes.length : count}>
       <p className="sr-only">{text}</p>
       <p aria-hidden="true" className="whitespace-pre-wrap">{finished ? text : graphemes.slice(0, count).join("")}{!finished && <span className="typing-cursor">|</span>}</p>
     </div>
@@ -105,6 +107,7 @@ export function LetterSequence({ clock, frame, reducedMotion }: { clock: SceneCl
 
 export function SurpriseExperience() {
   const [clock] = useState(() => new SceneClock());
+  const { audio, muted, unlocked, unavailable } = useExperienceAudio(clock);
   const frame = useSyncExternalStore(clock.subscribe, clock.getSnapshot, clock.getSnapshot);
   const { scene, paused, elapsed } = frame;
   const reducedMotion = useSyncExternalStore(subscribeMotion, getReducedMotion, () => false);
@@ -134,7 +137,10 @@ export function SurpriseExperience() {
   }, [scene]);
   const memory = scene.startsWith("memory-") || scene === "letter-transition";
   const complete = scene === "puzzle-complete";
-  return <div className={`experience scene-${scene}`} data-scene={scene} data-elapsed={Math.round(elapsed)} data-motion={!reducedMotion} data-paused={paused}>
+  const goWithSound = (next: Parameters<SceneClock["go"]>[0]) => { clock.go(next); audio.play("ui-open"); };
+  return <ExperienceAudioContext.Provider value={audio}><div className={`experience scene-${scene}`} data-scene={scene} data-elapsed={Math.round(elapsed)} data-motion={!reducedMotion} data-paused={paused}
+    onPointerDownCapture={event => { if (!(event.target as Element).closest(".sound-button")) audio.unlock(); }}
+    onKeyDownCapture={event => { if ((event.key === "Enter" || event.key === " ") && !(event.target as Element).closest(".sound-button")) audio.unlock(); }}>
     <div className="night-sky" aria-hidden="true"><div className="skyline" /><img className="moon" src="/interaction/moon-glow.png" alt="" /></div>
     <Fireworks clock={clock} reducedMotion={reducedMotion} />
     <main ref={mainRef} tabIndex={-1} className="main-stage">
@@ -142,15 +148,19 @@ export function SurpriseExperience() {
         <h1 id="intro-heading" lang="en"><HandwrittenText text={surprise.intro.title} progress={(elapsed - romance.intro.writingDelayMs) / romance.intro.writingDurationMs} reducedMotion={reducedMotion} /></h1>
         <div className="intro-gold-line" aria-hidden="true"><span>✧</span></div>
         {surprise.intro.personalNote && <p className="intro-note">{surprise.intro.personalNote}</p>}
-        <button className="intro-button" onClick={() => clock.go("spark")}><span aria-hidden="true">✧</span><span>{surprise.intro.button}</span></button>
+        <button className="intro-button" onClick={() => goWithSound("spark")}><span aria-hidden="true">✧</span><span>{surprise.intro.button}</span></button>
       </section>}
       {(scene === "spark" || scene === "fireworks") && <p className="sr-only" role="status">ประกายดาวและพลุปีใหม่</p>}
-      {scene === "greeting" && <Celebration ready={elapsed >= durations.greeting} onNext={() => clock.go("puzzle")} />}
+      {scene === "greeting" && <Celebration ready={elapsed >= durations.greeting} onNext={() => goWithSound("puzzle")} />}
       {(scene === "puzzle" || complete) && <Puzzle completeElapsed={complete ? elapsed : null} onRestart={() => clock.go("puzzle")} onComplete={() => clock.go("puzzle-complete")} />}
-      {memory && <MemoryCollage frame={frame} reducedMotion={reducedMotion} failedAssets={failedAssets} loading={loading} onNext={() => clock.go("letter-transition")} />}
+      {memory && <MemoryCollage frame={frame} reducedMotion={reducedMotion} failedAssets={failedAssets} loading={loading} onNext={() => goWithSound("letter-transition")} />}
       {(scene === "letter" || scene === "book-complete-hold") && <LetterSequence clock={clock} frame={frame} reducedMotion={reducedMotion} />}
       {(scene === "monthly-memory" || scene.startsWith("finale-")) && <RomanceFinale frame={frame} reducedMotion={reducedMotion} onReplay={clock.reset} />}
     </main>
+    <button className="sound-button" disabled={unavailable} aria-pressed={unlocked && !muted} onClick={() => {
+      if (!unlocked) { audio.unlock(); if (scene === "intro") clock.go("intro"); }
+      else audio.toggleMute();
+    }}><span aria-hidden="true">{muted || !unlocked ? "♪" : "♫"}</span>{unavailable ? "เสียงใช้งานไม่ได้" : !unlocked ? "แตะเปิดเสียง" : muted ? "เปิดเสียง" : "ปิดเสียง"}</button>
     {scene !== "intro" && <button className="motion-button" aria-label={paused ? "เล่นแอนิเมชัน" : "หยุดแอนิเมชัน"} aria-pressed={!paused} onClick={clock.pause}>{paused ? "▷" : "Ⅱ"}</button>}
-  </div>;
+  </div></ExperienceAudioContext.Provider>;
 }

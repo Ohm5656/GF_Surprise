@@ -4,10 +4,12 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } fr
 import { assets, assetUrl, piecePosition } from "@/lib/assets";
 import trayLayout from "@/config/puzzle-tray-layout.json";
 import { surprise } from "@/config/surprise";
+import { useAudioEffects } from "@/lib/use-experience-audio";
 
 type Drag = { piece: number; pointerId: number; startX: number; startY: number; x: number; y: number; width: number; height: number; dx: number; dy: number; moved: boolean };
 
 export function Puzzle({ onComplete, onRestart, completeElapsed }: { onComplete: () => void; onRestart: () => void; completeElapsed: number | null }) {
+  const audio = useAudioEffects();
   const [placed, setPlaced] = useState<number[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -23,7 +25,7 @@ export function Puzzle({ onComplete, onRestart, completeElapsed }: { onComplete:
   useEffect(() => () => { if (hintTimer.current) clearTimeout(hintTimer.current); }, []);
 
   function place(piece: number, slot: number) {
-    if (piece !== slot) { setStatus("ยังไม่ตรงช่อง ลองอีกครั้งนะ"); return; }
+    if (piece !== slot) { setStatus("ยังไม่ตรงช่อง ลองอีกครั้งนะ"); audio?.play("mistake"); return; }
     const current = activeDrag.current;
     const bounds = boardRef.current?.getBoundingClientRect();
     if (current?.moved && bounds) {
@@ -34,7 +36,7 @@ export function Puzzle({ onComplete, onRestart, completeElapsed }: { onComplete:
       } }));
     }
     setPlaced(current => current.includes(piece) ? current : [...current, piece]);
-    if (placed.length === 8) onComplete();
+    if (placed.length === 8) { onComplete(); audio?.play("puzzle-complete"); }
     setSelected(null);
     setStatus(`วางชิ้นภาพแล้ว ${placed.length + 1} จาก 9 ชิ้น`);
   }
@@ -82,6 +84,7 @@ export function Puzzle({ onComplete, onRestart, completeElapsed }: { onComplete:
   }
 
   function showHint() {
+    if (!hint) audio?.play("ui-open");
     setHint(value => !value);
     if (hintTimer.current) clearTimeout(hintTimer.current);
     hintTimer.current = setTimeout(() => setHint(false), 2500);

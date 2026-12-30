@@ -5,12 +5,14 @@ import manifest from "@/config/memory-manifest.json";
 import paths from "@/config/motion/collage-paths.json";
 import { surprise } from "@/config/surprise";
 import { durations, type ClockFrame } from "@/lib/scene-clock";
+import { useAudioEffects } from "@/lib/use-experience-audio";
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const origins: Record<string, [number, number]> = { left: [-1, 0], right: [1, 0], top: [0, -1], bottom: [0, 1], "upper-left": [-1, -1], "upper-right": [1, -1], "lower-left": [-1, 1], "lower-right": [1, 1] };
 
 export function MemoryCollage({ frame, reducedMotion, failedAssets, loading, onNext }: { frame: ClockFrame; reducedMotion: boolean; failedAssets: string[]; loading: boolean; onNext: () => void }) {
+  const audio = useAudioEffects();
   const [active, setActive] = useState(0);
   const [errors, setErrors] = useState<string[]>(failedAssets);
   const [geometry, setGeometry] = useState({ width: 1000, height: 650, distance: 3000, cardWidth: 200 });
@@ -91,7 +93,7 @@ export function MemoryCollage({ frame, reducedMotion, failedAssets, loading, onN
         const rotation = mix(mix(path.startingRotationDeg, path.settledRotationDeg, ease) + (floating ? wave * path.floatTiltDeg : 0), (index % 3 - 1) * 2, t);
         const failed = errors.includes(photo.src);
         return <button key={photo.id} className="motion-photo" data-memory-id={photo.id} data-month={photo.month} data-from={path.from} disabled={!cta}
-          aria-label={`เปิดภาพความทรงจำ ${index + 1}`} onClick={() => { setActive(index); dialogRef.current?.showModal(); }}
+          aria-label={`เปิดภาพความทรงจำ ${index + 1}`} onClick={() => { setActive(index); dialogRef.current?.showModal(); audio?.play("ui-open"); }}
           style={{ width: mix(width, geometry.cardWidth, t), left: cx, top: cy, opacity: reducedMotion ? flight : Math.min(1, flight * 5), zIndex: rail ? index + 1 : path.depth, transform: `translate(-50%, -50%) rotate(${rotation}deg) scale(${mix(.85, 1, ease)})` }}>
           <figure><img src={photo.src} alt={`ภาพความทรงจำ ${index + 1}`} style={{ objectPosition: photo.focalPoint, height: mix(small ? geometry.height * .15 : Math.min(200, Math.max(110, geometry.height * .23)), geometry.height * .23, t) }} draggable={false}
             onError={() => setErrors(current => current.includes(photo.src) ? current : [...current, photo.src])}

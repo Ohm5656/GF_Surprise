@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { enterPuzzle, solve, assertNoOverflow, dragPiece } from "./helpers";
+import { observeAudio, soundEvents } from "./audio-observer";
 test.use({ video: "on" });
 
 test("opening, outside pieces, assembled photo, all 16 memories, letter and replay", async ({ page, context }, testInfo) => {
@@ -8,6 +9,7 @@ test("opening, outside pieces, assembled photo, all 16 memories, letter and repl
   page.on("pageerror", error => errors.push(error.message));
   page.on("response", response => { if (response.status() >= 400 && new URL(response.url()).origin === "http://127.0.0.1:3100") errors.push(`${response.status()} ${response.url()}`); });
   const name = testInfo.project.name;
+  await observeAudio(page);
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'To CakeCake', exact: true })).toBeVisible();
   await expect(page.locator('#intro-heading')).toHaveCSS('font-family', /Sacramento/);
@@ -147,9 +149,11 @@ test("opening, outside pieces, assembled photo, all 16 memories, letter and repl
   await expect(page.getByRole("heading", { name: /จดหมายปีใหม่/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "ดูเซอร์ไพรส์อีกครั้ง" })).toHaveCount(0);
   await expect(page.locator('.memory-finale')).toHaveCSS('animation-name', 'letter-arrive');
-  await expect(page.getByTestId("letter-body")).toHaveText("");
+  await expect(page.getByTestId("letter-body")).toHaveAttribute("data-finished", "false");
+  await expect(page.getByTestId("letter-body").locator(".sr-only")).toContainText("เค้กเค้ก");
   await assertNoOverflow(page);
   await expect(page.locator('.experience')).toHaveAttribute('data-scene','book-complete-hold');
+  expect((await soundEvents(page)).some(event => event.kind === "typing" && event.scene === "letter")).toBe(true);
   await page.getByRole('button',{name:'หยุดแอนิเมชัน'}).click();
   const holdElapsed = await page.locator('.experience').getAttribute('data-elapsed');
   await page.waitForTimeout(700);
@@ -198,6 +202,7 @@ test("opening, outside pieces, assembled photo, all 16 memories, letter and repl
   await expect(finalWriting).toHaveAttribute('data-write-progress',writtenAtPause!);
   await page.getByRole('button',{name:'เล่นแอนิเมชัน'}).click();
   await expect(page.locator('.experience')).toHaveAttribute('data-scene','finale-hold');
+  expect((await soundEvents(page)).some(event => event.kind === "typing" && event.scene === "finale-heart")).toBe(true);
   await expect(page.getByRole('heading',{name:'ขอบคุณที่อยู่ด้วยกันนะ',exact:true})).toBeVisible();
   await expect(page.locator('.finale-heart-art')).toHaveAttribute('data-draw-progress','1.000');
   await expect(page.locator('.romance-darkness')).toHaveCSS('background-color','rgb(8, 9, 22)');

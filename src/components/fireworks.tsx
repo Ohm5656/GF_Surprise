@@ -3,11 +3,13 @@
 import { useEffect, useRef } from "react";
 import presets from "@/config/motion/fireworks-presets.json";
 import { durations, type SceneClock } from "@/lib/scene-clock";
+import { useAudioEffects } from "@/lib/use-experience-audio";
 
 type Particle = { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string; size: number; glitter: boolean; secondary: boolean };
 type Rocket = { x: number; targetX: number; targetY: number; progress: number; duration: number; preset: keyof typeof presets.presets };
 
 export function Fireworks({ clock, reducedMotion }: { clock: SceneClock; reducedMotion: boolean }) {
+  const audio = useAudioEffects();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = canvasRef.current, ctx = canvas?.getContext("2d");
@@ -29,6 +31,7 @@ export function Fireworks({ clock, reducedMotion }: { clock: SceneClock; reduced
       Object.assign(p, { x, y, vx, vy, color, life, max: life, size, secondary, glitter: Math.random() < .2 }); particles.push(p);
     }
     function burst(x: number, y: number, name: keyof typeof presets.presets, quiet: boolean) {
+      if (!quiet) audio?.play(name === "finale" ? "firework-finale" : name === "violetGold" || name === "goldPalm" || name === "blueGold" ? "firework-burst-b" : "firework-burst-a", x / width * 2 - 1);
       const preset = presets.presets[name];
       const count = reducedMotion ? 12 : quiet ? 70 : mobile || lowPower ? 125 : 230;
       const radius = Math.min(width, height) * (quiet ? .17 : name === "finale" ? .47 : .35);
@@ -70,6 +73,7 @@ export function Fireworks({ clock, reducedMotion }: { clock: SceneClock; reduced
       }
       if (scene === "fireworks") while (cueIndex < presets.cues.length && elapsed >= presets.cues[cueIndex].at) {
         const cue = presets.cues[cueIndex++];
+        audio?.play("firework-launch", cue.launchX * 2 - 1);
         rockets.push({ x: width * cue.launchX, targetX: width * cue.burstX, targetY: height * cue.burstY, progress: 0, duration: cue.burstAt, preset: cue.preset as keyof typeof presets.presets });
       }
       if (quiet && total >= quietAt) { burst(width * (.1 + Math.random() * .8), height * (.16 + Math.random() * .35), Math.random() < .5 ? "cyanPeony" : "goldPalm", true); quietAt = total + (reducedMotion ? 4000 : 2100); }
@@ -113,6 +117,6 @@ export function Fireworks({ clock, reducedMotion }: { clock: SceneClock; reduced
       canvas.dataset.particles = String(particles.length); canvas.dataset.limit = String(limit);
     });
     return () => { unsubscribe(); window.removeEventListener("resize", resize); ctx.clearRect(0, 0, width, height); };
-  }, [clock, reducedMotion]);
+  }, [clock, reducedMotion, audio]);
   return <div className="fireworks is-active" aria-hidden="true"><canvas ref={canvasRef} /></div>;
 }
